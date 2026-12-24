@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Zero-dependency OOXML (.pptx) generator for:
-"AI in Action: From Prompting to AI Agents" — 26 August 2026 (Full-Day 22 slides, 16:9).
+"AI in Action: From Prompting to AI Agents" — 26 August 2026 (Full-Day 23 slides, 16:9).
 
 Uses only Python standard library (zipfile, xml.etree.ElementTree, pathlib).
 1280x720 design grid maps 1:1 to 12192000x6858000 EMU (9525 EMU per px).
@@ -466,7 +466,7 @@ def add_chapter_slide(
 
 
 def build_slides() -> list[SlideBuilder]:
-    total = 22
+    total = 23
     slides: list[SlideBuilder] = []
 
     # ------------------------------------------------------------------
@@ -520,7 +520,7 @@ def build_slides() -> list[SlideBuilder]:
                 "spc_after": 6,
                 "runs": [
                     {
-                        "text": "Opening: Omar Al Zabir · Hands-On: Ishmum Jawad Khan",
+                        "text": "Ishmum Jawad Khan & Alamin Mahmud",
                         "size": 14,
                         "font": FONT_SANS,
                         "color": INK_LIGHT,
@@ -531,7 +531,7 @@ def build_slides() -> list[SlideBuilder]:
             {
                 "runs": [
                     {
-                        "text": "26 AUGUST 2026  ·  09:00 – 16:30",
+                        "text": "26 AUGUST 2026  ·  09:40 – 16:30",
                         "size": 10.5,
                         "font": FONT_MONO,
                         "color": MUTED_LIGHT,
@@ -548,7 +548,7 @@ def build_slides() -> list[SlideBuilder]:
     # SLIDE 02: FULL-DAY ROADMAP
     # ------------------------------------------------------------------
     s2 = SlideBuilder(BG_LIGHT, False, 2, total, "Full-Day Roadmap")
-    s2.add_eyebrow(72, 46, "09:00 – 16:30 · Full-Day Roadmap", 760)
+    s2.add_eyebrow(72, 46, "09:40 – 16:30 · Full-Day Roadmap", 760)
     s2.add_textbox(
         72,
         78,
@@ -557,8 +557,8 @@ def build_slides() -> list[SlideBuilder]:
         [
             {
                 "runs": [
-                    {"text": "You leave with four things ", "size": 42, "font": FONT_SERIF, "color": INK_LIGHT},
-                    {"text": "you built", "size": 42, "font": FONT_SERIF, "color": EMERALD_LIGHT, "italic": True},
+                    {"text": "Anything on your computer ", "size": 40, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "can be automated", "size": 40, "font": FONT_SERIF, "color": EMERALD_LIGHT, "italic": True},
                 ]
             }
         ],
@@ -589,8 +589,8 @@ def build_slides() -> list[SlideBuilder]:
         [
             {
                 "runs": [
-                    {"text": "09:00 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
-                    {"text": "Welcome & Opening        ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
+                    {"text": "09:40 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                    {"text": "Workspace Setup          ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
                     {"text": "11:00 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
                     {"text": "Tea Break        ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
                     {"text": "13:10 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
@@ -624,42 +624,82 @@ def build_slides() -> list[SlideBuilder]:
         ],
     )
     setup_rows = [
-        ("1", "Antigravity account", "Open Antigravity, sign in, and create a fresh folder on your laptop where today’s games, decks, and tools will live."),
-        ("2", "Chrome ready", "Keep Google Chrome installed and signed into Gmail and WhatsApp Web so we can connect them smoothly this afternoon."),
-        ("3", "1 real work task", "Pick one task you actually face every week — a meeting deck, a tax calculation, or a crowded inbox you want tamed."),
-    ]
-    for i, (num, title, desc) in enumerate(setup_rows):
-        cy = 168 + i * 158
-        s3.add_rect(72, cy, 622, 142, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=9000)
-        s3.add_rect(96, cy + 26, 40, 40, fill=INK_LIGHT, geom="ellipse")
-        s3.add_textbox(96, cy + 31, 40, 32, [{"align": "ctr", "runs": [{"text": num, "size": 16, "font": FONT_SERIF, "color": WHITE}]}])
-        s3.add_textbox(
-            154,
-            cy + 22,
-            516,
-            106,
+        (
+            "1",
+            "Install Antigravity",
             [
-                {"spc_after": 6, "runs": [{"text": title, "size": 16, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]},
-                {"line_spc": 138, "runs": [{"text": desc, "size": 12.5, "font": FONT_SANS, "color": MUTED_LIGHT}]},
+                {"text": "Download & open Antigravity, sign in with your free Google account, and open a fresh workshop folder (", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": "File → Open Folder", "size": 11.2, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": ").", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+            ],
+        ),
+        (
+            "2",
+            "Add the Workshop Skill",
+            [
+                {"text": "Drop ", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": "gmail-whatsapp-browser/SKILL.md", "size": 11, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": " into ", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": ".agents/skills/", "size": 11, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": " (or ", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": "~/.gemini/config/skills/", "size": 11, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": ") so Antigravity already knows the smart playbooks.", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+            ],
+        ),
+        (
+            "3",
+            "Keep Chrome Ready",
+            [
+                {"text": "Open ", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": "mail.google.com", "size": 11.2, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": " and ", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+                {"text": "web.whatsapp.com", "size": 11.2, "font": FONT_MONO, "color": INK_LIGHT},
+                {"text": " signed in normally (ready for the afternoon sessions).", "size": 12.2, "font": FONT_SANS, "color": MUTED_LIGHT},
+            ],
+        ),
+    ]
+    for i, (num, title, desc_runs) in enumerate(setup_rows):
+        cy = 166 + i * 158
+        s3.add_rect(72, cy, 622, 144, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=9000)
+        s3.add_rect(94, cy + 24, 38, 38, fill=INK_LIGHT, geom="ellipse")
+        s3.add_textbox(94, cy + 28, 38, 30, [{"align": "ctr", "runs": [{"text": num, "size": 15, "font": FONT_SERIF, "color": WHITE}]}])
+        s3.add_textbox(
+            148,
+            cy + 18,
+            526,
+            114,
+            [
+                {"spc_after": 5, "runs": [{"text": title, "size": 15.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]},
+                {"line_spc": 135, "runs": desc_runs},
             ],
         )
 
     # Dark Launch Card on Right
-    s3.add_rect(720, 168, 488, 458, fill=INK_LIGHT, line=EMERALD_DARK, line_pt=1.5, radius=7500)
-    s3.add_textbox(750, 196, 428, 24, [{"runs": [{"text": "3-CHECK LAUNCH CARD", "size": 10, "font": FONT_MONO, "color": EMERALD_DARK, "bold": True, "track": 120}]}])
-    s3.add_textbox(750, 224, 428, 52, [{"runs": [{"text": "Ready to build?", "size": 30, "font": FONT_SERIF, "color": INK_DARK}]}])
+    s3.add_rect(720, 166, 488, 460, fill=INK_LIGHT, line=EMERALD_DARK, line_pt=1.5, radius=7500)
+    s3.add_textbox(748, 192, 432, 24, [{"runs": [{"text": "DO THIS NOW · 3 QUICK CHECKS", "size": 9.8, "font": FONT_MONO, "color": EMERALD_DARK, "bold": True, "track": 115}]}])
+    s3.add_textbox(748, 218, 432, 48, [{"runs": [{"text": "Ready to build?", "size": 29, "font": FONT_SERIF, "color": INK_DARK}]}])
     checks = [
-        "✓   Antigravity open & answering prompts",
-        "✓   Chrome open with your everyday tabs",
-        "✓   Zero coding experience required",
+        ("1", [{"text": "Open Antigravity & sign in with your free account", "size": 12.2, "font": FONT_SANS, "color": INK_DARK, "bold": True}], 58),
+        ("2", [{"text": "Open an empty workshop folder & drop in the skill file", "size": 12.2, "font": FONT_SANS, "color": INK_DARK, "bold": True}], 64),
+        (
+            "3",
+            [
+                {"text": "Send one test prompt: ", "size": 12.2, "font": FONT_SANS, "color": INK_DARK, "bold": True},
+                {"text": "“Help me plan a 3-day trip to Cox’s Bazar”", "size": 12.2, "font": FONT_SANS, "color": EMERALD_TEXT_DARK, "italic": True},
+            ],
+            78,
+        ),
     ]
-    for i, chk in enumerate(checks):
-        cy = 294 + i * 68
-        s3.add_rect(750, cy, 428, 54, fill=CARD_DARK_ALT, line=BORDER_DARK, radius=14000)
-        s3.add_textbox(770, cy + 16, 390, 26, [{"runs": [{"text": chk, "size": 13, "font": FONT_SANS, "color": INK_DARK, "bold": True}]}])
+    cy_chk = 282
+    for num, chk_runs, ch_h in checks:
+        s3.add_rect(748, cy_chk, 432, ch_h, fill=CARD_DARK_ALT, line=BORDER_DARK, radius=14000)
+        s3.add_rect(764, cy_chk + 15, 24, 24, fill=EMERALD_TINT_DARK, geom="ellipse")
+        s3.add_textbox(764, cy_chk + 18, 24, 18, [{"align": "ctr", "runs": [{"text": num, "size": 10, "font": FONT_MONO, "color": EMERALD_DARK, "bold": True}]}])
+        s3.add_textbox(798, cy_chk + 12, 368, ch_h - 16, [{"line_spc": 132, "runs": chk_runs}])
+        cy_chk += ch_h + 12
 
-    s3.add_rect(750, 542, 428, 52, fill=EMERALD_TINT_DARK, line=EMERALD_DARK, line_pt=1.0, radius=14000)
-    s3.add_textbox(770, 557, 390, 24, [{"runs": [{"text": "●   All three checked? Give us a thumbs-up!", "size": 11, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True}]}])
+    s3.add_rect(748, 548, 432, 50, fill=EMERALD_TINT_DARK, line=EMERALD_DARK, line_pt=1.0, radius=14000)
+    s3.add_textbox(768, 562, 392, 24, [{"runs": [{"text": "●   All three checked? Give us a thumbs-up!", "size": 11, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True}]}])
     s3.add_footer()
     slides.append(s3)
 
@@ -727,10 +767,10 @@ def build_slides() -> list[SlideBuilder]:
     slides.append(s5)
 
     # ------------------------------------------------------------------
-    # SLIDE 06: LIVE BUILD — NOSTALGIC GAMES & WEBSITES
+    # SLIDE 06: LIVE BUILD — GAMES & FAMOUS WEBSITES
     # ------------------------------------------------------------------
     s6 = SlideBuilder(BG_DARK, True, 6, total, "01 · Live Build")
-    s6.add_eyebrow(72, 46, "10:15 – 11:00 · Live Build — Nostalgic Games & Websites", 820)
+    s6.add_eyebrow(72, 46, "10:15 – 11:00 · Live Build — Games & Famous Websites", 820)
     s6.add_textbox(
         72,
         78,
@@ -739,30 +779,57 @@ def build_slides() -> list[SlideBuilder]:
         [
             {
                 "runs": [
-                    {"text": "Shout out a ", "size": 42, "font": FONT_SERIF, "color": INK_DARK},
-                    {"text": "memory.", "size": 42, "font": FONT_SERIF, "color": EMERALD_DARK, "italic": True},
+                    {"text": "Pick a ", "size": 42, "font": FONT_SERIF, "color": INK_DARK},
+                    {"text": "game", "size": 42, "font": FONT_SERIF, "color": EMERALD_DARK, "italic": True},
+                    {"text": " or a ", "size": 42, "font": FONT_SERIF, "color": INK_DARK},
+                    {"text": "famous site.", "size": 42, "font": FONT_SERIF, "color": EMERALD_DARK, "italic": True},
                     {"text": " We’ll build it live.", "size": 42, "font": FONT_SERIF, "color": INK_DARK},
                 ]
             }
         ],
     )
     ideas = [
-        ("IDEA 01 · RETRO ARCADE", "90s Arcade Mini-Game", "Classic Snake, Brick Breaker, or Space Defender with crisp pixel art, sound effects, and a live high-score board.", "“Build a 90s handheld Snake game with keyboard controls.”", False),
-        ("IDEA 02 · STREET SPORTS", "Gully Cricket Scoreboard", "Tap to log runs, overs, one-tip-one-hand outs, and boundary cheers — complete with custom team names.", "“Create a gully cricket scoreboard with sound effects.”", True),
-        ("IDEA 03 · KEEPSAKE SITE", "School-Days Slam Book", "A flip-through digital slam book for favorite songs, nicknames, best memories, and handwritten-style notes.", "“Design a nostalgic 2000s slam book friends can sign.”", True),
-        ("IDEA 04 · HOME & FAMILY", "Family Recipe Keepsake", "Interactive kitchen cards for beloved family dishes with story notes, timers, and automatic serving-size scaling.", "“Build a family recipe card site with a serving slider.”", False),
+        (
+            "TRACK 01 · NOSTALGIC ARCADE",
+            "90s Arcade Mini-Game",
+            "Classic Snake, Brick Breaker, or Space Defender with crisp pixel art, sound effects, and a live high-score board — built and played right in your browser.",
+            "“Build a 90s handheld Snake game with keyboard controls.”",
+            False,
+        ),
+        (
+            "TRACK 02 · FAMILIAR WEBSITE UI",
+            "Recreate a Famous Website",
+            "Google, Amazon, Yahoo, or any site everyone already knows — rebuild its real layout live in minutes so anyone can see how everyday web apps work.",
+            "“Build an Amazon-style store UI with search & live cart.”",
+            True,
+        ),
     ]
     for idx, (tag, title, desc, prompt, dark_alt) in enumerate(ideas):
-        col = idx % 2
-        row = idx // 2
-        rx = 72 + col * (559 + 18)
-        ry = 166 + row * (224 + 18)
-        s6.add_rect(rx, ry, 559, 224, fill=CARD_DARK if dark_alt else CARD_LIGHT, line=EMERALD_DARK if dark_alt else None, line_pt=1.0 if dark_alt else 0, radius=8000)
-        s6.add_textbox(rx + 26, ry + 20, 507, 22, [{"runs": [{"text": tag, "size": 9.5, "font": FONT_MONO, "color": EMERALD_DARK if dark_alt else EMERALD_LIGHT, "bold": True, "track": 110}]}])
-        s6.add_textbox(rx + 26, ry + 44, 507, 44, [{"runs": [{"text": title, "size": 26, "font": FONT_SERIF, "color": INK_DARK if dark_alt else INK_LIGHT}]}])
-        s6.add_textbox(rx + 26, ry + 92, 507, 66, [{"line_spc": 135, "runs": [{"text": desc, "size": 12.5, "font": FONT_SANS, "color": MUTED_DARK if dark_alt else MUTED_LIGHT}]}])
-        s6.add_rect(rx + 26, ry + 168, 468, 34, fill=EMERALD_TINT_DARK if dark_alt else EMERALD_TINT, radius=14000)
-        s6.add_textbox(rx + 38, ry + 176, 444, 22, [{"runs": [{"text": prompt, "size": 10, "font": FONT_MONO, "color": EMERALD_TEXT_DARK if dark_alt else EMERALD_LIGHT}]}])
+        rx = 72 + idx * (558 + 20)
+        ry = 168
+        s6.add_rect(rx, ry, 558, 386, fill=CARD_DARK if dark_alt else CARD_LIGHT, line=EMERALD_DARK if dark_alt else None, line_pt=1.2 if dark_alt else 0, radius=8000)
+        s6.add_textbox(rx + 32, ry + 28, 494, 24, [{"runs": [{"text": tag, "size": 10, "font": FONT_MONO, "color": EMERALD_DARK if dark_alt else EMERALD_LIGHT, "bold": True, "track": 110}]}])
+        s6.add_textbox(rx + 32, ry + 58, 494, 54, [{"runs": [{"text": title, "size": 32, "font": FONT_SERIF, "color": INK_DARK if dark_alt else INK_LIGHT}]}])
+        s6.add_textbox(rx + 32, ry + 124, 494, 148, [{"line_spc": 148, "runs": [{"text": desc, "size": 14.2, "font": FONT_SANS, "color": MUTED_DARK if dark_alt else MUTED_LIGHT}]}])
+        s6.add_rect(rx + 32, ry + 310, 494, 44, fill=EMERALD_TINT_DARK if dark_alt else EMERALD_TINT, radius=14000)
+        s6.add_textbox(rx + 46, ry + 321, 466, 24, [{"runs": [{"text": prompt, "size": 10.8, "font": FONT_MONO, "color": EMERALD_TEXT_DARK if dark_alt else EMERALD_LIGHT}]}])
+
+    s6.add_rect(72, 574, 1136, 56, fill=EMERALD_TINT_DARK, line=EMERALD_DARK, line_pt=1.0, radius=12000)
+    s6.add_textbox(
+        94,
+        591,
+        920,
+        26,
+        [
+            {
+                "runs": [
+                    {"text": "Some build games · some build sites — ", "size": 12.2, "font": FONT_SANS, "color": WHITE, "bold": True},
+                    {"text": "splitting creative tracks lets everyone keep building comfortably inside free tiers.", "size": 12.2, "font": FONT_SANS, "color": "EAF7F1"},
+                ]
+            }
+        ],
+    )
+    s6.add_textbox(1030, 592, 156, 22, [{"align": "r", "runs": [{"text": "FREE-TIER FRIENDLY", "size": 9, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True, "track": 80}]}])
     s6.add_footer()
     slides.append(s6)
 
@@ -996,7 +1063,7 @@ def build_slides() -> list[SlideBuilder]:
     s12.add_rect(72, 386, 68, 2.5, fill=CARD_LIGHT, alpha=58000)
     s12.add_rect(72, 418, 200, 44, fill=CARD_LIGHT, radius=45000)
     s12.add_textbox(72, 429, 200, 24, [{"align": "ctr", "runs": [{"text": "BACK AT 14:15", "size": 11.5, "font": FONT_MONO, "color": INK_LIGHT, "bold": True, "track": 80}]}])
-    s12.add_textbox(292, 426, 700, 32, [{"runs": [{"text": "Afternoon: Can AI actually use your computer?", "size": 16, "font": FONT_SANS, "color": CARD_LIGHT}]}])
+    s12.add_textbox(292, 426, 860, 32, [{"runs": [{"text": "Afternoon: You called the AI all morning — can AI call you?", "size": 16, "font": FONT_SANS, "color": CARD_LIGHT}]}])
     s12.add_footer()
     slides.append(s12)
 
@@ -1011,21 +1078,20 @@ def build_slides() -> list[SlideBuilder]:
         chapter_num="03",
         eyebrow="Chapter 03 · 14:15 – 14:30",
         title_runs=[
-            {"text": "Can AI ", "color": INK_DARK},
-            {"text": "actually", "color": EMERALD_DARK, "italic": True},
-            {"text": " use your computer?", "color": INK_DARK},
+            {"text": "You called the AI. ", "color": INK_DARK},
+            {"text": "Can AI call you?", "color": EMERALD_DARK, "italic": True},
         ],
-        subtitle="Why copy-pasting and screenshots hit limits fast — and how clean page reading unlocks free AI.",
+        subtitle="Can AI actually use your computer — read your emails, prepare replies, and reach out for you on WhatsApp?",
         footer_section="03 · Computer Use",
         title_size=50,
         title_h=164,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 14: THE BOTTLENECK & STRUCTURED READING
+    # SLIDE 14: WHY SKILLS UNLOCK THE FREE TIER
     # ------------------------------------------------------------------
-    s14 = SlideBuilder(BG_LIGHT, False, 14, total, "03 · Structured Reading")
-    s14.add_eyebrow(72, 46, "14:15 – 14:30 · The Bottleneck & Structured Reading", 800)
+    s14 = SlideBuilder(BG_LIGHT, False, 14, total, "03 · Skills & Free Tier")
+    s14.add_eyebrow(72, 46, "14:15 – 14:30 · Why Skills Matter", 800)
     s14.add_textbox(
         72,
         78,
@@ -1034,21 +1100,23 @@ def build_slides() -> list[SlideBuilder]:
         [
             {
                 "runs": [
-                    {"text": "Screenshots waste your ", "size": 42, "font": FONT_SERIF, "color": INK_LIGHT},
-                    {"text": "free limit", "size": 42, "font": FONT_SERIF, "color": TERRACOTTA, "italic": True},
+                    {"text": "The right ", "size": 39, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "skills", "size": 39, "font": FONT_SERIF, "color": EMERALD_LIGHT, "italic": True},
+                    {"text": " unlock paid-level work on the ", "size": 39, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "free tier", "size": 39, "font": FONT_SERIF, "color": TERRACOTTA, "italic": True},
                 ]
             }
         ],
     )
-    # Left panel (Old way)
+    # Left panel (Without skills)
     s14.add_rect(72, 166, 557, 368, fill=INK_LIGHT, radius=7500)
-    s14.add_textbox(102, 194, 497, 24, [{"runs": [{"text": "THE OLD WAY · SCREENSHOT AGENTS", "size": 10, "font": FONT_MONO, "color": TERRACOTTA_LIGHT, "bold": True, "track": 110}]}])
-    s14.add_textbox(102, 224, 497, 84, [{"runs": [{"text": "~3,000+", "size": 58, "font": FONT_SERIF, "color": TERRACOTTA_LIGHT}]}])
-    s14.add_textbox(102, 306, 497, 24, [{"runs": [{"text": "TOKENS / SCREEN", "size": 10.5, "font": FONT_MONO, "color": MUTED_DARK, "track": 100}]}])
+    s14.add_textbox(102, 194, 497, 24, [{"runs": [{"text": "WITHOUT SKILLS · BLIND TRIAL & ERROR", "size": 10, "font": FONT_MONO, "color": TERRACOTTA_LIGHT, "bold": True, "track": 110}]}])
+    s14.add_textbox(102, 226, 497, 74, [{"runs": [{"text": "Paid-tier cost", "size": 44, "font": FONT_SERIF, "color": TERRACOTTA_LIGHT}]}])
+    s14.add_textbox(102, 304, 497, 24, [{"runs": [{"text": "SLOW GUESSWORK ON EVERY TASK", "size": 10.5, "font": FONT_MONO, "color": MUTED_DARK, "track": 100}]}])
     old_pts = [
-        "×   Captures heavy pixel images after every single click",
-        "×   Guesses button coordinates and loses senders or dates",
-        "×   Exhausts free AI quotas in just a few minutes",
+        "×   Takes repeated screenshots and guesses where to click",
+        "×   Hits free daily limits fast, pushing people toward paid plans",
+        "×   Re-learns Gmail or WhatsApp from scratch every single time",
     ]
     s14.add_textbox(
         102,
@@ -1058,14 +1126,14 @@ def build_slides() -> list[SlideBuilder]:
         [{"spc_after": 11, "line_spc": 130, "runs": [{"text": pt, "size": 13.2, "font": FONT_SANS, "color": "D2D5D9"}]} for pt in old_pts],
     )
 
-    # Right panel (Structured reading)
+    # Right panel (With reusable skills)
     s14.add_rect(651, 166, 557, 368, fill=CARD_LIGHT, line=EMERALD_LIGHT, line_pt=2.0, radius=7500)
-    s14.add_textbox(681, 194, 497, 24, [{"runs": [{"text": "STRUCTURED READING · CLEAN PAGE DATA", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
-    s14.add_textbox(681, 224, 497, 84, [{"runs": [{"text": "~500", "size": 58, "font": FONT_SERIF, "color": EMERALD_LIGHT}]}])
-    s14.add_textbox(681, 306, 497, 24, [{"runs": [{"text": "TOKENS / 10 EMAILS", "size": 10.5, "font": FONT_MONO, "color": MUTED_LIGHT, "track": 100}]}])
+    s14.add_textbox(681, 194, 497, 24, [{"runs": [{"text": "WITH REUSABLE SKILLS · SMART PLAYBOOKS", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
+    s14.add_textbox(681, 226, 497, 74, [{"runs": [{"text": "Free-tier ready", "size": 44, "font": FONT_SERIF, "color": EMERALD_LIGHT}]}])
+    s14.add_textbox(681, 304, 497, 24, [{"runs": [{"text": "ONE PLAYBOOK · WORKS EVERY TIME", "size": 10.5, "font": FONT_MONO, "color": MUTED_LIGHT, "track": 100}]}])
     new_pts = [
-        "✓   Reads clean page text directly — 6× to 10× faster",
-        "✓   Preserves exact senders, subjects, and timestamps",
+        "✓   AI already knows the exact steps for Gmail, WhatsApp & work apps",
+        "✓   Does far more on your free tier at a fraction of the cost",
         "✓   Runs 100% locally inside your signed-in Chrome tabs",
     ]
     s14.add_textbox(
@@ -1088,18 +1156,18 @@ def build_slides() -> list[SlideBuilder]:
             {
                 "line_spc": 132,
                 "runs": [
-                    {"text": "Two ways to use structured reading: ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
-                    {"text": "Plug in a dedicated ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
+                    {"text": "The free-tier secret: ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
+                    {"text": "Teach Antigravity a workflow once as a reusable ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
+                    {"text": "Skill", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
+                    {"text": " (or plug in a ready-made ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
                     {"text": "MCP tool", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
-                    {"text": " (like Message Browser) or give Antigravity reusable ", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
-                    {"text": "/browser skills", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
-                    {"text": " — same low-token speed on your free plan.", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
+                    {"text": ") — and get paid-tier results without upgrading.", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
                 ],
             }
         ],
     )
-    s14.add_rect(992, 575, 194, 34, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=45000)
-    s14.add_textbox(992, 583, 194, 20, [{"align": "ctr", "runs": [{"text": "MCP OR /BROWSER SKILLS", "size": 8.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 60}]}])
+    s14.add_rect(1012, 575, 174, 34, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=45000)
+    s14.add_textbox(1012, 583, 174, 20, [{"align": "ctr", "runs": [{"text": "SKILLS & MCP", "size": 8.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 60}]}])
     s14.add_footer()
     slides.append(s14)
 
@@ -1124,11 +1192,151 @@ def build_slides() -> list[SlideBuilder]:
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 16: LIVE GMAIL DEMO (3-Node Arch Strip + 2 Live Prompts)
+    # SLIDE 16: 2-MINUTE CONNECT SETUP
     # ------------------------------------------------------------------
-    s16 = SlideBuilder(BG_LIGHT, False, 16, total, "04 · Live Gmail Demo")
-    s16.add_eyebrow(72, 46, "14:30 – 15:05 · Live Gmail Demo", 760)
+    s16 = SlideBuilder(BG_LIGHT, False, 16, total, "04 · 2-Minute Setup")
+    s16.add_eyebrow(72, 46, "14:30 – 15:05 · 2-Minute Connect Setup", 760)
     s16.add_textbox(
+        72,
+        78,
+        1120,
+        64,
+        [
+            {
+                "runs": [
+                    {"text": "Connect Chrome in ", "size": 38, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "three quick steps", "size": 38, "font": FONT_SERIF, "color": EMERALD_LIGHT, "italic": True},
+                ]
+            }
+        ],
+    )
+
+    # Left Card: Path A (Alabaster with Emerald top border)
+    s16.add_rect(72, 158, 557, 392, fill=CARD_LIGHT, line=BORDER_LIGHT, line_pt=1.0, radius=7500)
+    s16.add_rect(72, 158, 557, 6, fill=EMERALD_LIGHT)
+    s16.add_rect(98, 182, 294, 24, fill=EMERALD_TINT, radius=45000)
+    s16.add_textbox(98, 187, 294, 16, [{"align": "ctr", "runs": [{"text": "PATH A · RECOMMENDED FOR EVERYONE", "size": 8.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 75}]}])
+    s16.add_textbox(98, 214, 505, 40, [{"runs": [{"text": "Chrome Remote Debugging + Skill", "size": 21.5, "font": FONT_SERIF, "color": INK_LIGHT}]}])
+    s16.add_textbox(98, 256, 505, 24, [{"runs": [{"text": "Zero extension install · Works on Gmail, WhatsApp & any website", "size": 11.8, "font": FONT_SANS, "color": MUTED_LIGHT, "italic": True}]}])
+
+    path_a_steps = [
+        (
+            "1",
+            [
+                {"text": "Open ", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+                {"text": "chrome://inspect/#remote-debugging", "size": 10.6, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                {"text": " in Chrome → toggle ", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+                {"text": "Remote Debugging", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
+                {"text": " ON", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+            ],
+            76,
+        ),
+        (
+            "2",
+            [
+                {"text": "Click ", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+                {"text": "Allow", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
+                {"text": " when Chrome asks ", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+                {"text": "“Allow remote debugging?”", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT, "italic": True},
+            ],
+            64,
+        ),
+        (
+            "3",
+            [
+                {"text": "Keep Gmail / WhatsApp open and start with ", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+                {"text": "/browser", "size": 11, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                {"text": " in Antigravity!", "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT},
+            ],
+            66,
+        ),
+    ]
+    sy_a = 294
+    for num, step_runs, sh in path_a_steps:
+        s16.add_rect(98, sy_a, 505, sh, fill=BG_LIGHT, line=BORDER_LIGHT, radius=11000)
+        s16.add_rect(112, sy_a + 14, 24, 24, fill=EMERALD_LIGHT, geom="ellipse")
+        s16.add_textbox(112, sy_a + 17, 24, 18, [{"align": "ctr", "runs": [{"text": num, "size": 9.8, "font": FONT_MONO, "color": WHITE, "bold": True}]}])
+        s16.add_textbox(146, sy_a + 11, 444, sh - 16, [{"line_spc": 134, "runs": step_runs}])
+        sy_a += sh + 10
+
+    # Right Card: Path B (Dark Obsidian with Bright Emerald top border)
+    s16.add_rect(651, 158, 557, 392, fill=INK_LIGHT, line=BORDER_DARK, line_pt=1.0, radius=7500)
+    s16.add_rect(651, 158, 557, 6, fill=EMERALD_DARK)
+    s16.add_rect(677, 182, 266, 24, fill=EMERALD_TINT_DARK, radius=45000)
+    s16.add_textbox(677, 187, 266, 16, [{"align": "ctr", "runs": [{"text": "PATH B · OPTIONAL MCP EXTENSION", "size": 8.8, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True, "track": 75}]}])
+    s16.add_textbox(677, 214, 505, 40, [{"runs": [{"text": "Message Browser Extension", "size": 21.5, "font": FONT_SERIF, "color": INK_DARK}]}])
+    s16.add_textbox(677, 256, 505, 24, [{"runs": [{"text": "Adds visual Side Panel approval cards & 1-click Web Chat copy", "size": 11.8, "font": FONT_SANS, "color": MUTED_DARK, "italic": True}]}])
+
+    path_b_steps = [
+        (
+            "1",
+            [
+                {"text": "Double-click ", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "Install-Mac.command", "size": 10.6, "font": FONT_MONO, "color": EMERALD_TEXT_DARK},
+                {"text": " or ", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "Install-Windows.bat", "size": 10.6, "font": FONT_MONO, "color": EMERALD_TEXT_DARK},
+            ],
+            76,
+        ),
+        (
+            "2",
+            [
+                {"text": "Chrome → ", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "chrome://extensions", "size": 10.6, "font": FONT_MONO, "color": EMERALD_TEXT_DARK},
+                {"text": " → Developer mode → ", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "Load unpacked", "size": 11.8, "font": FONT_SANS, "color": WHITE, "bold": True},
+                {"text": " (", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "extension", "size": 10.6, "font": FONT_MONO, "color": EMERALD_TEXT_DARK},
+                {"text": ")", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+            ],
+            64,
+        ),
+        (
+            "3",
+            [
+                {"text": "Restart Antigravity → look for the green ", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+                {"text": "Connected to AI ✓", "size": 11.8, "font": FONT_SANS, "color": EMERALD_DARK, "bold": True},
+                {"text": " badge!", "size": 11.8, "font": FONT_SANS, "color": "E8E5DE"},
+            ],
+            66,
+        ),
+    ]
+    sy_b = 294
+    for num, step_runs, sh in path_b_steps:
+        s16.add_rect(677, sy_b, 505, sh, fill=CARD_DARK_ALT, line=BORDER_DARK, radius=11000)
+        s16.add_rect(691, sy_b + 14, 24, 24, fill=EMERALD_TINT_DARK, geom="ellipse")
+        s16.add_textbox(691, sy_b + 17, 24, 18, [{"align": "ctr", "runs": [{"text": num, "size": 9.8, "font": FONT_MONO, "color": EMERALD_DARK, "bold": True}]}])
+        s16.add_textbox(725, sy_b + 11, 444, sh - 16, [{"line_spc": 134, "runs": step_runs}])
+        sy_b += sh + 10
+
+    # Bottom Tip Strip
+    s16.add_rect(72, 568, 1136, 62, fill=BG_STONE, radius=10000)
+    s16.add_rect(72, 568, 5, 62, fill=EMERALD_LIGHT)
+    s16.add_textbox(
+        96,
+        588,
+        880,
+        26,
+        [
+            {
+                "runs": [
+                    {"text": "Both paths run 100% locally on your laptop", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True},
+                    {"text": " — no passwords shared, no cloud middleman.", "size": 12.8, "font": FONT_SANS, "color": INK_LIGHT},
+                ]
+            }
+        ],
+    )
+    s16.add_rect(1002, 582, 184, 34, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=45000)
+    s16.add_textbox(1002, 590, 184, 20, [{"align": "ctr", "runs": [{"text": "100% LOCAL · PRIVATE", "size": 8.6, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 55}]}])
+    s16.add_footer()
+    slides.append(s16)
+
+    # ------------------------------------------------------------------
+    # SLIDE 17: LIVE GMAIL DEMO (3-Node Arch Strip + 2 Live Prompts)
+    # ------------------------------------------------------------------
+    s17_g = SlideBuilder(BG_LIGHT, False, 17, total, "04 · Live Gmail Demo")
+    s17_g.add_eyebrow(72, 46, "14:30 – 15:05 · Live Gmail Demo", 760)
+    s17_g.add_textbox(
         72,
         78,
         1120,
@@ -1144,8 +1352,8 @@ def build_slides() -> list[SlideBuilder]:
     )
 
     # Top 3-Node Arch Strip
-    s16.add_rect(72, 164, 1136, 120, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=9000)
-    s16.add_textbox(
+    s17_g.add_rect(72, 164, 1136, 120, fill=CARD_LIGHT, line=BORDER_LIGHT, radius=9000)
+    s17_g.add_textbox(
         98,
         180,
         295,
@@ -1156,9 +1364,9 @@ def build_slides() -> list[SlideBuilder]:
             {"runs": [{"text": "Understands plain English", "size": 11.5, "font": FONT_SANS, "color": MUTED_LIGHT}]},
         ],
     )
-    s16.add_textbox(402, 206, 46, 36, [{"align": "ctr", "runs": [{"text": "→", "size": 22, "font": FONT_SANS, "color": EMERALD_LIGHT, "bold": True}]}])
-    s16.add_rect(456, 178, 356, 92, fill=INK_LIGHT, line=EMERALD_DARK, line_pt=1.5, radius=10000)
-    s16.add_textbox(
+    s17_g.add_textbox(402, 206, 46, 36, [{"align": "ctr", "runs": [{"text": "→", "size": 22, "font": FONT_SANS, "color": EMERALD_LIGHT, "bold": True}]}])
+    s17_g.add_rect(456, 178, 356, 92, fill=INK_LIGHT, line=EMERALD_DARK, line_pt=1.5, radius=10000)
+    s17_g.add_textbox(
         476,
         188,
         316,
@@ -1169,8 +1377,8 @@ def build_slides() -> list[SlideBuilder]:
             {"runs": [{"text": "No passwords · No cloud DB", "size": 11, "font": FONT_SANS, "color": MUTED_DARK}]},
         ],
     )
-    s16.add_textbox(820, 206, 46, 36, [{"align": "ctr", "runs": [{"text": "→", "size": 22, "font": FONT_SANS, "color": EMERALD_LIGHT, "bold": True}]}])
-    s16.add_textbox(
+    s17_g.add_textbox(820, 206, 46, 36, [{"align": "ctr", "runs": [{"text": "→", "size": 22, "font": FONT_SANS, "color": EMERALD_LIGHT, "bold": True}]}])
+    s17_g.add_textbox(
         878,
         180,
         304,
@@ -1188,7 +1396,7 @@ def build_slides() -> list[SlideBuilder]:
             "LIVE PROMPT 01 · MORNING TRIAGE",
             "“Check my unread Gmail messages and group them into Urgent, Needs Reply, and FYI.”",
             "Turns a noisy inbox into a calm, prioritized 3-part briefing in seconds.",
-            ["~500 tokens", "Exact senders & times", "Zero screenshots"],
+            ["Free-tier friendly", "Exact senders & times", "Zero screenshots"],
             False,
         ),
         (
@@ -1201,26 +1409,26 @@ def build_slides() -> list[SlideBuilder]:
     ]
     for i, (label, quote, sub, pills, dark_c) in enumerate(gmail_demos):
         cx = 72 + i * (557 + 22)
-        s16.add_rect(cx, 304, 557, 328, fill=INK_LIGHT if dark_c else CARD_LIGHT, line=None if dark_c else BORDER_LIGHT, radius=7500)
-        s16.add_textbox(cx + 28, 328, 500, 22, [{"runs": [{"text": label, "size": 9.8, "font": FONT_MONO, "color": EMERALD_DARK if dark_c else EMERALD_LIGHT, "bold": True, "track": 110}]}])
-        s16.add_textbox(cx + 28, 360, 500, 152, [{"line_spc": 120, "runs": [{"text": quote, "size": 24, "font": FONT_SERIF, "color": INK_DARK if dark_c else INK_LIGHT}]}])
-        s16.add_textbox(cx + 28, 520, 500, 38, [{"line_spc": 130, "runs": [{"text": sub, "size": 12, "font": FONT_SANS, "color": MUTED_DARK if dark_c else MUTED_LIGHT}]}])
+        s17_g.add_rect(cx, 304, 557, 328, fill=INK_LIGHT if dark_c else CARD_LIGHT, line=None if dark_c else BORDER_LIGHT, radius=7500)
+        s17_g.add_textbox(cx + 28, 328, 500, 22, [{"runs": [{"text": label, "size": 9.8, "font": FONT_MONO, "color": EMERALD_DARK if dark_c else EMERALD_LIGHT, "bold": True, "track": 110}]}])
+        s17_g.add_textbox(cx + 28, 360, 500, 152, [{"line_spc": 120, "runs": [{"text": quote, "size": 24, "font": FONT_SERIF, "color": INK_DARK if dark_c else INK_LIGHT}]}])
+        s17_g.add_textbox(cx + 28, 520, 500, 38, [{"line_spc": 130, "runs": [{"text": sub, "size": 12, "font": FONT_SANS, "color": MUTED_DARK if dark_c else MUTED_LIGHT}]}])
         px_cur = cx + 28
         for pill in pills:
             pw = max(124, len(pill) * 7.6 + 24)
-            s16.add_rect(px_cur, 574, pw, 32, fill=EMERALD_TINT_DARK if dark_c else EMERALD_TINT, line=EMERALD_DARK if dark_c else None, line_pt=0.8 if dark_c else 0, radius=45000)
-            s16.add_textbox(px_cur, 581, pw, 20, [{"align": "ctr", "runs": [{"text": pill, "size": 9.2, "font": FONT_MONO, "color": EMERALD_TEXT_DARK if dark_c else EMERALD_LIGHT}]}])
+            s17_g.add_rect(px_cur, 574, pw, 32, fill=EMERALD_TINT_DARK if dark_c else EMERALD_TINT, line=EMERALD_DARK if dark_c else None, line_pt=0.8 if dark_c else 0, radius=45000)
+            s17_g.add_textbox(px_cur, 581, pw, 20, [{"align": "ctr", "runs": [{"text": pill, "size": 9.2, "font": FONT_MONO, "color": EMERALD_TEXT_DARK if dark_c else EMERALD_LIGHT}]}])
             px_cur += pw + 8
 
-    s16.add_footer()
-    slides.append(s16)
+    s17_g.add_footer()
+    slides.append(s17_g)
 
     # ------------------------------------------------------------------
-    # SLIDE 17: HUMAN-IN-THE-LOOP SAFETY (APPROVAL MOCKUP + 3 MODES)
+    # SLIDE 18: HUMAN-IN-THE-LOOP SAFETY (APPROVAL MOCKUP + 3 MODES)
     # ------------------------------------------------------------------
-    s17 = SlideBuilder(BG_LIGHT, False, 17, total, "04 · Approval & Controls")
-    s17.add_eyebrow(72, 46, "14:30 – 15:05 · Human-in-the-Loop Safety", 720)
-    s17.add_textbox(
+    s18 = SlideBuilder(BG_LIGHT, False, 18, total, "04 · Approval & Controls")
+    s18.add_eyebrow(72, 46, "14:30 – 15:05 · Human-in-the-Loop Safety", 720)
+    s18.add_textbox(
         72,
         78,
         1120,
@@ -1246,28 +1454,28 @@ def build_slides() -> list[SlideBuilder]:
     ]
     for i, (title, badge, bbg, bfg, rec, desc) in enumerate(modes):
         cy = 180 + i * 150
-        s17.add_rect(72, cy, 485, 134, fill=WHITE if rec else CARD_LIGHT, line=EMERALD_LIGHT if rec else BORDER_LIGHT, line_pt=2.0 if rec else 1.0, radius=9500)
-        s17.add_textbox(94, cy + 16, 290, 30, [{"runs": [{"text": title, "size": 14.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
+        s18.add_rect(72, cy, 485, 134, fill=WHITE if rec else CARD_LIGHT, line=EMERALD_LIGHT if rec else BORDER_LIGHT, line_pt=2.0 if rec else 1.0, radius=9500)
+        s18.add_textbox(94, cy + 16, 290, 30, [{"runs": [{"text": title, "size": 14.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
         bw = max(92, len(badge) * 7.8 + 20)
-        s17.add_rect(535 - bw, cy + 16, bw, 24, fill=bbg, radius=45000)
-        s17.add_textbox(535 - bw, cy + 20, bw, 18, [{"align": "ctr", "runs": [{"text": badge, "size": 8.5, "font": FONT_MONO, "color": bfg, "bold": True}]}])
-        s17.add_textbox(94, cy + 52, 440, 72, [{"line_spc": 135, "runs": [{"text": desc, "size": 12, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
+        s18.add_rect(535 - bw, cy + 16, bw, 24, fill=bbg, radius=45000)
+        s18.add_textbox(535 - bw, cy + 20, bw, 18, [{"align": "ctr", "runs": [{"text": badge, "size": 8.5, "font": FONT_MONO, "color": bfg, "bold": True}]}])
+        s18.add_textbox(94, cy + 52, 440, 72, [{"line_spc": 135, "runs": [{"text": desc, "size": 12, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
 
     sx, sy, sw, sh = 595, 180, 613, 434
-    s17.add_rect(sx, sy, sw, sh, fill=WHITE, line="C8C4BC", line_pt=1.2, radius=6500)
-    s17.add_rect(sx + 1, sy + 1, sw - 2, 48, fill="F7F6F2", line=BORDER_LIGHT, line_pt=0.8)
-    s17.add_rect(sx + 20, sy + 13, 24, 24, fill=EMERALD_LIGHT, radius=22000)
-    s17.add_textbox(sx + 20, sy + 16, 24, 20, [{"align": "ctr", "runs": [{"text": "M", "size": 10.5, "font": FONT_SANS, "color": WHITE, "bold": True}]}])
-    s17.add_textbox(sx + 54, sy + 16, 300, 24, [{"runs": [{"text": "Message Browser · Side Panel", "size": 11.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
-    s17.add_textbox(sx + 468, sy + 17, 125, 22, [{"align": "r", "runs": [{"text": "● Connected", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True}]}])
+    s18.add_rect(sx, sy, sw, sh, fill=WHITE, line="C8C4BC", line_pt=1.2, radius=6500)
+    s18.add_rect(sx + 1, sy + 1, sw - 2, 48, fill="F7F6F2", line=BORDER_LIGHT, line_pt=0.8)
+    s18.add_rect(sx + 20, sy + 13, 24, 24, fill=EMERALD_LIGHT, radius=22000)
+    s18.add_textbox(sx + 20, sy + 16, 24, 20, [{"align": "ctr", "runs": [{"text": "M", "size": 10.5, "font": FONT_SANS, "color": WHITE, "bold": True}]}])
+    s18.add_textbox(sx + 54, sy + 16, 300, 24, [{"runs": [{"text": "Message Browser · Side Panel", "size": 11.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
+    s18.add_textbox(sx + 468, sy + 17, 125, 22, [{"align": "r", "runs": [{"text": "● Connected", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True}]}])
 
     ax, ay, aw, ah = sx + 22, sy + 68, sw - 44, 344
-    s17.add_rect(ax, ay, aw, ah, fill=WHITE, line="E59A54", line_pt=1.8, radius=7500)
-    s17.add_rect(ax + 20, ay + 18, 236, 28, fill="FFF3E8", radius=45000)
-    s17.add_textbox(ax + 32, ay + 23, 214, 20, [{"runs": [{"text": "●  Gmail · Waiting for your OK", "size": 10.5, "font": FONT_SANS, "color": "B95015", "bold": True}]}])
-    s17.add_textbox(ax + aw - 105, ay + 23, 85, 20, [{"align": "r", "runs": [{"text": "Just now", "size": 9.5, "font": FONT_MONO, "color": MUTED_LIGHT}]}])
+    s18.add_rect(ax, ay, aw, ah, fill=WHITE, line="E59A54", line_pt=1.8, radius=7500)
+    s18.add_rect(ax + 20, ay + 18, 236, 28, fill="FFF3E8", radius=45000)
+    s18.add_textbox(ax + 32, ay + 23, 214, 20, [{"runs": [{"text": "●  Gmail · Waiting for your OK", "size": 10.5, "font": FONT_SANS, "color": "B95015", "bold": True}]}])
+    s18.add_textbox(ax + aw - 105, ay + 23, 85, 20, [{"align": "r", "runs": [{"text": "Just now", "size": 9.5, "font": FONT_MONO, "color": MUTED_LIGHT}]}])
 
-    s17.add_textbox(
+    s18.add_textbox(
         ax + 20,
         ay + 58,
         aw - 40,
@@ -1288,9 +1496,9 @@ def build_slides() -> list[SlideBuilder]:
             },
         ],
     )
-    s17.add_rect(ax + 20, ay + 116, aw - 40, 1, fill=BORDER_LIGHT)
-    s17.add_rect(ax + 20, ay + 128, aw - 40, 128, fill="F6F4EF", radius=8500)
-    s17.add_textbox(
+    s18.add_rect(ax + 20, ay + 116, aw - 40, 1, fill=BORDER_LIGHT)
+    s18.add_rect(ax + 20, ay + 128, aw - 40, 128, fill="F6F4EF", radius=8500)
+    s18.add_textbox(
         ax + 36,
         ay + 142,
         aw - 72,
@@ -1311,21 +1519,21 @@ def build_slides() -> list[SlideBuilder]:
     )
 
     by = ay + 276
-    s17.add_rect(ax + 20, by, 210, 44, fill=EMERALD_LIGHT, radius=16000)
-    s17.add_textbox(ax + 20, by + 11, 210, 24, [{"align": "ctr", "runs": [{"text": "✓  Send Now", "size": 11.5, "font": FONT_SANS, "color": WHITE, "bold": True}]}])
-    s17.add_rect(ax + 242, by, 180, 44, fill=WHITE, line="C8C4BC", line_pt=1.0, radius=16000)
-    s17.add_textbox(ax + 242, by + 11, 180, 24, [{"align": "ctr", "runs": [{"text": "Save as Draft", "size": 11.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
-    s17.add_rect(ax + 434, by, 115, 44, fill="F1EFEA", radius=16000)
-    s17.add_textbox(ax + 434, by + 11, 115, 24, [{"align": "ctr", "runs": [{"text": "Cancel", "size": 11.5, "font": FONT_SANS, "color": MUTED_LIGHT, "bold": True}]}])
-    s17.add_footer()
-    slides.append(s17)
+    s18.add_rect(ax + 20, by, 210, 44, fill=EMERALD_LIGHT, radius=16000)
+    s18.add_textbox(ax + 20, by + 11, 210, 24, [{"align": "ctr", "runs": [{"text": "✓  Send Now", "size": 11.5, "font": FONT_SANS, "color": WHITE, "bold": True}]}])
+    s18.add_rect(ax + 242, by, 180, 44, fill=WHITE, line="C8C4BC", line_pt=1.0, radius=16000)
+    s18.add_textbox(ax + 242, by + 11, 180, 24, [{"align": "ctr", "runs": [{"text": "Save as Draft", "size": 11.5, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
+    s18.add_rect(ax + 434, by, 115, 44, fill="F1EFEA", radius=16000)
+    s18.add_textbox(ax + 434, by + 11, 115, 24, [{"align": "ctr", "runs": [{"text": "Cancel", "size": 11.5, "font": FONT_SANS, "color": MUTED_LIGHT, "bold": True}]}])
+    s18.add_footer()
+    slides.append(s18)
 
     # ------------------------------------------------------------------
-    # SLIDE 18: CHAPTER 05 (hero-ch3-whatsapp.jpg)
+    # SLIDE 19: CHAPTER 05 (hero-ch3-whatsapp.jpg)
     # ------------------------------------------------------------------
     add_chapter_slide(
         slides,
-        slide_num=18,
+        slide_num=19,
         total=total,
         media_name="image6.jpg",
         chapter_num="05",
@@ -1341,11 +1549,11 @@ def build_slides() -> list[SlideBuilder]:
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 19: LIVE WHATSAPP & CROSS-APP MAGIC + /browser SKILLS NOTE
+    # SLIDE 20: LIVE WHATSAPP & CROSS-APP MAGIC + /browser SKILLS NOTE
     # ------------------------------------------------------------------
-    s19 = SlideBuilder(BG_DARK, True, 19, total, "05 · Cross-App Magic")
-    s19.add_eyebrow(72, 46, "15:05 – 15:35 · Live WhatsApp & Cross-App Magic", 760)
-    s19.add_textbox(
+    s20 = SlideBuilder(BG_DARK, True, 20, total, "05 · Cross-App Magic")
+    s20.add_eyebrow(72, 46, "15:05 – 15:35 · Live WhatsApp & Cross-App Magic", 760)
+    s20.add_textbox(
         72,
         78,
         1120,
@@ -1362,16 +1570,16 @@ def build_slides() -> list[SlideBuilder]:
     )
 
     # Top 2 Prompt Cards
-    s19.add_rect(72, 158, 558, 252, fill=CARD_LIGHT, radius=7500)
-    s19.add_textbox(100, 180, 502, 22, [{"runs": [{"text": "01 · UNREAD WHATSAPP TRIAGE", "size": 9.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
-    s19.add_textbox(100, 210, 502, 146, [{"line_spc": 118, "runs": [{"text": "“Check my unread WhatsApp chats, tell me who’s waiting on a reply, and summarize my team group.”", "size": 22, "font": FONT_SERIF, "color": INK_LIGHT}]}])
-    s19.add_textbox(100, 366, 502, 28, [{"runs": [{"text": "Skip endless scrolling — get clear owners, open questions, and deadlines.", "size": 11.8, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
+    s20.add_rect(72, 158, 558, 252, fill=CARD_LIGHT, radius=7500)
+    s20.add_textbox(100, 180, 502, 22, [{"runs": [{"text": "01 · UNREAD WHATSAPP TRIAGE", "size": 9.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
+    s20.add_textbox(100, 210, 502, 146, [{"line_spc": 118, "runs": [{"text": "“Check my unread WhatsApp chats, tell me who’s waiting on a reply, and summarize my team group.”", "size": 22, "font": FONT_SERIF, "color": INK_LIGHT}]}])
+    s20.add_textbox(100, 366, 502, 28, [{"runs": [{"text": "Skip endless scrolling — get clear owners, open questions, and deadlines.", "size": 11.8, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
 
-    s19.add_rect(650, 158, 558, 252, fill=CARD_LIGHT, radius=7500)
-    s19.add_rect(650, 158, 7, 252, fill=EMERALD_DARK)
-    s19.add_textbox(680, 180, 502, 22, [{"runs": [{"text": "02 · CROSS-APP FLOW · GMAIL → WHATSAPP", "size": 9.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
-    s19.add_textbox(680, 210, 502, 146, [{"line_spc": 118, "runs": [{"text": "“Check my Gmail for any cancelled meetings today, then draft a short WhatsApp update to my team.”", "size": 22, "font": FONT_SERIF, "color": INK_LIGHT}]}])
-    s19.add_textbox(680, 366, 502, 28, [{"runs": [{"text": "One plain-English prompt bridges two everyday apps seamlessly.", "size": 11.8, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
+    s20.add_rect(650, 158, 558, 252, fill=CARD_LIGHT, radius=7500)
+    s20.add_rect(650, 158, 7, 252, fill=EMERALD_DARK)
+    s20.add_textbox(680, 180, 502, 22, [{"runs": [{"text": "02 · CROSS-APP FLOW · GMAIL → WHATSAPP", "size": 9.8, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 110}]}])
+    s20.add_textbox(680, 210, 502, 146, [{"line_spc": 118, "runs": [{"text": "“Check my Gmail for any cancelled meetings today, then draft a short WhatsApp update to my team.”", "size": 22, "font": FONT_SERIF, "color": INK_LIGHT}]}])
+    s20.add_textbox(680, 366, 502, 28, [{"runs": [{"text": "One plain-English prompt bridges two everyday apps seamlessly.", "size": 11.8, "font": FONT_SANS, "color": MUTED_LIGHT}]}])
 
     # Middle 3-step visual flow
     flow_steps = [
@@ -1381,8 +1589,8 @@ def build_slides() -> list[SlideBuilder]:
     ]
     for i, (kicker, title, desc, final) in enumerate(flow_steps):
         fx = 72 + i * (354 + 37)
-        s19.add_rect(fx, 428, 354, 128, fill=TERRACOTTA_DARK_BG if final else CARD_DARK, line=TERRACOTTA if final else BORDER_DARK, line_pt=1.4 if final else 1.0, radius=9000)
-        s19.add_textbox(
+        s20.add_rect(fx, 428, 354, 128, fill=TERRACOTTA_DARK_BG if final else CARD_DARK, line=TERRACOTTA if final else BORDER_DARK, line_pt=1.4 if final else 1.0, radius=9000)
+        s20.add_textbox(
             fx + 20,
             442,
             314,
@@ -1394,11 +1602,11 @@ def build_slides() -> list[SlideBuilder]:
             ],
         )
         if i < 2:
-            s19.add_textbox(fx + 356, 476, 33, 30, [{"align": "ctr", "runs": [{"text": "→", "size": 20, "font": FONT_SANS, "color": EMERALD_DARK, "bold": True}]}])
+            s20.add_textbox(fx + 356, 476, 33, 30, [{"align": "ctr", "runs": [{"text": "→", "size": 20, "font": FONT_SANS, "color": EMERALD_DARK, "bold": True}]}])
 
     # Bottom /browser Skills Note
-    s19.add_rect(72, 574, 1136, 56, fill=EMERALD_TINT_DARK, line=EMERALD_DARK, line_pt=1.0, radius=12000)
-    s19.add_textbox(
+    s20.add_rect(72, 574, 1136, 56, fill=EMERALD_TINT_DARK, line=EMERALD_DARK, line_pt=1.0, radius=12000)
+    s20.add_textbox(
         94,
         591,
         920,
@@ -1412,16 +1620,16 @@ def build_slides() -> list[SlideBuilder]:
             }
         ],
     )
-    s19.add_textbox(1030, 592, 156, 22, [{"align": "r", "runs": [{"text": "EXTENDABLE PATTERN", "size": 9, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True, "track": 80}]}])
-    s19.add_footer()
-    slides.append(s19)
+    s20.add_textbox(1030, 592, 156, 22, [{"align": "r", "runs": [{"text": "EXTENDABLE PATTERN", "size": 9, "font": FONT_MONO, "color": EMERALD_TEXT_DARK, "bold": True, "track": 80}]}])
+    s20.add_footer()
+    slides.append(s20)
 
     # ------------------------------------------------------------------
-    # SLIDE 20: CHAPTER 06 (hero-ch4-safety.jpg)
+    # SLIDE 21: CHAPTER 06 (hero-ch4-safety.jpg)
     # ------------------------------------------------------------------
     add_chapter_slide(
         slides,
-        slide_num=20,
+        slide_num=21,
         total=total,
         media_name="image7.jpg",
         chapter_num="06",
@@ -1431,18 +1639,18 @@ def build_slides() -> list[SlideBuilder]:
             {"text": "yours.", "color": EMERALD_DARK, "italic": True},
             {"text": " AI agents in action.", "color": INK_DARK},
         ],
-        subtitle="What keyboard-and-mouse agents can do today — and four simple rules that keep you in control.",
+        subtitle="Anything you repeat on your computer — clicks, forms, files, emails, messages — can be automated through AI, with you in control.",
         footer_section="06 · AI Agents in Action",
         title_size=46,
         title_h=176,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 21: KEYBOARD & MOUSE AGENTS + 4 SAFETY RULES
+    # SLIDE 22: KEYBOARD & MOUSE AGENTS + 4 SAFETY RULES
     # ------------------------------------------------------------------
-    s21 = SlideBuilder(BG_LIGHT, False, 21, total, "06 · Agents & 4 Rules")
-    s21.add_eyebrow(72, 46, "15:35 – 16:15 · Keyboard & Mouse Agents + Safety", 780)
-    s21.add_textbox(
+    s22 = SlideBuilder(BG_LIGHT, False, 22, total, "06 · Agents & 4 Rules")
+    s22.add_eyebrow(72, 46, "15:35 – 16:15 · Keyboard & Mouse Agents + Safety", 780)
+    s22.add_textbox(
         72,
         78,
         1120,
@@ -1466,10 +1674,10 @@ def build_slides() -> list[SlideBuilder]:
     ]
     for i, (num, text) in enumerate(caps):
         px_c = 72 + i * (369 + 14)
-        s21.add_rect(px_c, 154, 369, 52, fill=BG_STONE, line=BORDER_LIGHT, radius=14000)
-        s21.add_rect(px_c + 14, 168, 24, 24, fill=EMERALD_LIGHT, radius=22000)
-        s21.add_textbox(px_c + 14, 172, 24, 18, [{"align": "ctr", "runs": [{"text": num, "size": 9, "font": FONT_MONO, "color": WHITE, "bold": True}]}])
-        s21.add_textbox(px_c + 48, 170, 310, 24, [{"runs": [{"text": text, "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
+        s22.add_rect(px_c, 154, 369, 52, fill=BG_STONE, line=BORDER_LIGHT, radius=14000)
+        s22.add_rect(px_c + 14, 168, 24, 24, fill=EMERALD_LIGHT, radius=22000)
+        s22.add_textbox(px_c + 14, 172, 24, 18, [{"align": "ctr", "runs": [{"text": num, "size": 9, "font": FONT_MONO, "color": WHITE, "bold": True}]}])
+        s22.add_textbox(px_c + 48, 170, 310, 24, [{"runs": [{"text": text, "size": 11.8, "font": FONT_SANS, "color": INK_LIGHT, "bold": True}]}])
 
     # 2x2 Alternating Safety Rules
     rules = [
@@ -1487,8 +1695,8 @@ def build_slides() -> list[SlideBuilder]:
         row = idx // 2
         rx = 72 + col * (560 + 16)
         ry = 224 + row * (196 + 16)
-        s21.add_rect(rx, ry, 560, 196, fill=INK_LIGHT if dark_card else CARD_LIGHT, line=None if dark_card else BORDER_LIGHT, radius=8500)
-        s21.add_textbox(
+        s22.add_rect(rx, ry, 560, 196, fill=INK_LIGHT if dark_card else CARD_LIGHT, line=None if dark_card else BORDER_LIGHT, radius=8500)
+        s22.add_textbox(
             rx + 26,
             ry + 22,
             508,
@@ -1499,55 +1707,56 @@ def build_slides() -> list[SlideBuilder]:
                 {"line_spc": 138, "runs": [{"text": desc, "size": 12.2, "font": FONT_SANS, "color": MUTED_DARK if dark_card else MUTED_LIGHT}]},
             ],
         )
-    s21.add_footer()
-    slides.append(s21)
+    s22.add_footer()
+    slides.append(s22)
 
     # ------------------------------------------------------------------
-    # SLIDE 22: CLOSING & AFTERNOON SNACKS
+    # SLIDE 23: CLOSING & AFTERNOON SNACKS
     # ------------------------------------------------------------------
-    s22 = SlideBuilder(BG_DARK, True, 22, total, "Closing & Snacks")
-    s22.add_rect(970, -70, 380, 380, fill=EMERALD_DARK, alpha=16000, geom="ellipse")
-    s22.add_rect(1042, 58, 168, 168, fill=EMERALD_LIGHT, alpha=90000, geom="ellipse")
+    s23 = SlideBuilder(BG_DARK, True, 23, total, "Closing & Snacks")
+    s23.add_rect(970, -70, 380, 380, fill=EMERALD_DARK, alpha=16000, geom="ellipse")
+    s23.add_rect(1042, 58, 168, 168, fill=EMERALD_LIGHT, alpha=90000, geom="ellipse")
 
-    s22.add_eyebrow(72, 128, "16:15 – 16:30 · Closing & Afternoon Snacks", 640)
-    s22.add_textbox(
+    s23.add_eyebrow(72, 108, "16:15 – 16:30 · The Takeaway & Afternoon Snacks", 680)
+    s23.add_textbox(
         72,
-        162,
-        960,
-        98,
+        142,
+        1020,
+        118,
         [
             {
+                "line_spc": 106,
                 "runs": [
-                    {"text": "One workflow. ", "size": 56, "font": FONT_SERIF, "color": INK_DARK},
-                    {"text": "Every week.", "size": 56, "font": FONT_SERIF, "color": EMERALD_DARK, "italic": True},
+                    {"text": "If you do it on a screen, ", "size": 48, "font": FONT_SERIF, "color": INK_DARK},
+                    {"text": "AI can automate it.", "size": 48, "font": FONT_SERIF, "color": EMERALD_DARK, "italic": True},
                 ]
             }
         ],
     )
 
-    s22.add_rect(72, 286, 1020, 174, fill=CARD_LIGHT, radius=7500)
-    s22.add_textbox(106, 312, 952, 24, [{"runs": [{"text": "YOUR WEEKLY PLEDGE", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 120}]}])
-    s22.add_textbox(
+    s23.add_rect(72, 286, 1020, 174, fill=CARD_LIGHT, radius=7500)
+    s23.add_textbox(106, 312, 952, 24, [{"runs": [{"text": "THE CONFIDENCE YOU LEAVE WITH", "size": 10, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True, "track": 120}]}])
+    s23.add_textbox(
         106,
-        346,
+        344,
         952,
-        94,
+        98,
         [
             {
                 "line_spc": 135,
                 "runs": [
-                    {"text": "Every week, I will use Antigravity to ", "size": 28, "font": FONT_SERIF, "color": INK_LIGHT},
-                    {"text": "[ workflow / task ]", "size": 21, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
-                    {"text": ", and save ", "size": 28, "font": FONT_SERIF, "color": INK_LIGHT},
-                    {"text": "[ time saved ]", "size": 21, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
-                    {"text": ".", "size": 28, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "Next time I repeat a task on my computer, I will ask Antigravity to automate ", "size": 24, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "[ your task ]", "size": 19, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                    {"text": ", and reclaim ", "size": 24, "font": FONT_SERIF, "color": INK_LIGHT},
+                    {"text": "[ time saved ]", "size": 19, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                    {"text": ".", "size": 24, "font": FONT_SERIF, "color": INK_LIGHT},
                 ],
             }
         ],
     )
 
-    s22.add_rect(72, 492, 68, 2.5, fill=EMERALD_DARK)
-    s22.add_textbox(
+    s23.add_rect(72, 492, 68, 2.5, fill=EMERALD_DARK)
+    s23.add_textbox(
         72,
         514,
         1080,
@@ -1560,7 +1769,7 @@ def build_slides() -> list[SlideBuilder]:
             {
                 "runs": [
                     {
-                        "text": "OPENING: OMAR AL ZABIR  ·  HANDS-ON: ISHMUM JAWAD KHAN",
+                        "text": "ISHMUM JAWAD KHAN  ·  ALAMIN MAHMUD  ·  09:40 – 16:30",
                         "size": 10.5,
                         "font": FONT_MONO,
                         "color": MUTED_DARK,
@@ -1570,8 +1779,8 @@ def build_slides() -> list[SlideBuilder]:
             },
         ],
     )
-    s22.add_footer()
-    slides.append(s22)
+    s23.add_footer()
+    slides.append(s23)
 
     return slides
 
@@ -1712,8 +1921,8 @@ def build_pptx(output_path: Path) -> None:
                    xmlns:dcterms="http://purl.org/dc/terms/"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <dc:title>AI in Action: From Prompting to AI Agents</dc:title>
-  <dc:creator>Opening: Omar Al Zabir · Hands-On: Ishmum Jawad Khan</dc:creator>
-  <dc:subject>26 August 2026 Full-Day Workshop (09:00 - 16:30)</dc:subject>
+  <dc:creator>Ishmum Jawad Khan &amp; Alamin Mahmud</dc:creator>
+  <dc:subject>26 August 2026 Full-Day Workshop (09:40 - 16:30)</dc:subject>
 </cp:coreProperties>
 """
 

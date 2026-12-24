@@ -419,21 +419,21 @@
     background: var(--card-light);
     border: 1px solid var(--border-light);
     border-radius: 15px;
-    padding: 20px 24px;
+    padding: 18px 22px;
     display: flex;
     align-items: flex-start;
-    gap: 18px;
+    gap: 16px;
     flex: 1;
   }
 
   .setup-num {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: var(--ink-light);
     color: #FAF8F4;
     font-family: var(--font-serif);
-    font-size: 25px;
+    font-size: 23px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -442,16 +442,31 @@
   }
 
   .setup-item-title {
-    font-size: 19px;
+    font-size: 18.5px;
     font-weight: 600;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     color: var(--ink-light);
   }
 
   .setup-item-desc {
-    font-size: 14.5px;
-    line-height: 1.48;
+    font-size: 14px;
+    line-height: 1.46;
     color: var(--muted-light);
+  }
+
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-stone);
+    color: var(--ink-light);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .inline-code.dark {
+    background: rgba(34, 197, 139, 0.16);
+    color: #9AF0CD;
   }
 
   .launch-card {
@@ -459,7 +474,7 @@
     color: var(--ink-dark);
     border-radius: 18px;
     border: 1.5px solid rgba(34, 197, 139, 0.4);
-    padding: 28px 30px;
+    padding: 24px 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -472,32 +487,33 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--emerald-dark);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .launch-title {
     font-family: var(--font-serif);
-    font-size: 38px;
+    font-size: 36px;
     line-height: 1.08;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .launch-checks {
     display: flex;
     flex-direction: column;
-    gap: 13px;
-    margin-bottom: 22px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
 
   .check-row {
     background: #1D2124;
     border: 1px solid rgba(245, 242, 235, 0.10);
     border-radius: 11px;
-    padding: 13px 16px;
+    padding: 12px 15px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 12px;
-    font-size: 15px;
+    font-size: 14.2px;
+    line-height: 1.42;
     font-weight: 500;
   }
 
@@ -508,12 +524,13 @@
     background: var(--emerald-tint-dark);
     color: var(--emerald-dark);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    margin-top: 1px;
   }
 
   .launch-footer {
@@ -611,12 +628,19 @@
     gap: 18px;
   }
 
-  /* Slide 06: Live Build 2x2 Idea Cards (Dark) */
+  /* Slide 06: Live Build 2-Track Cards (Dark) */
+  .idea-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
   .idea-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 18px;
+    gap: 20px;
     flex: 1;
     min-height: 0;
   }
@@ -1131,7 +1155,143 @@
     flex-shrink: 0;
   }
 
-  /* Slide 16: Live Gmail Demo (Arch Strip + 2 Prompt Cards) */
+  /* Slide 16: 2-Minute Connect Setup */
+  .connect-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .connect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .connect-card {
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .connect-card.path-a {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-top: 5px solid var(--emerald-light);
+    color: var(--ink-light);
+  }
+
+  .connect-card.path-b {
+    background: #141517;
+    border: 1px solid rgba(245, 242, 235, 0.12);
+    border-top: 5px solid var(--emerald-dark);
+    color: var(--ink-dark);
+  }
+
+  .connect-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    align-self: flex-start;
+  }
+
+  .path-a .connect-kicker {
+    background: var(--emerald-tint);
+    color: var(--emerald-light);
+  }
+
+  .path-b .connect-kicker {
+    background: var(--emerald-tint-dark);
+    color: #9AF0CD;
+  }
+
+  .connect-title {
+    font-family: var(--font-serif);
+    font-size: 29px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .connect-tagline {
+    font-size: 13.8px;
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 18px;
+  }
+
+  .path-a .connect-tagline { color: var(--muted-light); }
+  .path-b .connect-tagline { color: var(--muted-dark); }
+
+  .connect-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .connect-step {
+    border-radius: 11px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.8px;
+    line-height: 1.44;
+  }
+
+  .path-a .connect-step {
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    color: var(--ink-light);
+  }
+
+  .path-b .connect-step {
+    background: #1D2124;
+    border: 1px solid rgba(245, 242, 235, 0.10);
+    color: #E8E5DE;
+  }
+
+  .c-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .path-a .c-step-num {
+    background: var(--emerald-light);
+    color: #FAF8F4;
+  }
+
+  .path-b .c-step-num {
+    background: var(--emerald-tint-dark);
+    color: var(--emerald-dark);
+  }
+
+  .badge-green-inline {
+    color: var(--emerald-dark);
+    font-weight: 600;
+  }
+
+  /* Slide 17: Live Gmail Demo (Arch Strip + 2 Prompt Cards) */
   .gmail-wrap {
     display: flex;
     flex-direction: column;
@@ -1897,7 +2057,7 @@
 <main class="deck" id="deck">
 
   <!-- SLIDE 01: TITLE -->
-  <section class="slide light active" data-notes="Welcome to AI in Action: From Prompting to AI Agents! Today is a full-day, completely hands-on workshop (09:00–16:30). Omar opens with the big picture, and then we spend the entire day building real things together on our laptops — zero coding required.">
+  <section class="slide light active" data-notes="Welcome to AI in Action: From Prompting to AI Agents! Today is a full-day, completely hands-on workshop (09:40–16:30) led by Ishmum Jawad Khan and Alamin Mahmud. We spend the entire day building real things together on our laptops — zero coding required.">
     <img class="hero-bg" src="assets/hero-title-full.jpg" alt="">
     <div class="hero-scrim-light"></div>
     <div class="slide-inner">
@@ -1906,21 +2066,21 @@
         <h1 class="h1">AI in <em class="accent">action.</em></h1>
         <p class="subtitle" style="max-width: 520px;">From Prompting to AI Agents — build a nostalgic game, a real work tool, and connected AI assistants safely on your own laptop.</p>
         <div class="rule-accent"></div>
-        <div class="meta-line">Opening: Omar Al Zabir · Hands-On: Ishmum Jawad Khan</div>
-        <div class="meta-sub">26 August 2026 · 09:00 – 16:30</div>
+        <div class="meta-line">Ishmum Jawad Khan &amp; Alamin Mahmud</div>
+        <div class="meta-sub">26 August 2026 · 09:40 – 16:30</div>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>From Prompting to AI Agents</span><span class="page-num">01 / 22</span></div>
+      <div class="footer-right"><span>From Prompting to AI Agents</span><span class="page-num">01 / 23</span></div>
     </footer>
   </section>
 
   <!-- SLIDE 02: FULL-DAY ROADMAP -->
-  <section class="slide light" data-notes="Set clear expectations right away: this isn't a lecture day. Everyone walks out at 16:30 with four concrete things running on their own laptop — their workspace, a fun nostalgic build, a real work deliverable, and connected Gmail/WhatsApp automation.">
+  <section class="slide light" data-notes="Set the north star from minute one: the single biggest thing everyone leaves with at 16:30 is the confidence that anything they do on their computer can be automated through AI. These four builds prove it step by step.">
     <div class="slide-inner">
-      <div class="eyebrow"><span class="dot"></span>09:00 – 16:30 · Full-Day Roadmap</div>
-      <h2 class="h2">You leave with four things <em class="accent">you built</em></h2>
+      <div class="eyebrow"><span class="dot"></span>09:40 – 16:30 · Full-Day Roadmap</div>
+      <h2 class="h2 compact">Anything on your computer <em class="accent">can be automated</em></h2>
       <div class="roadmap-wrap">
         <div class="roadmap-grid">
           <div class="rm-card">
@@ -1973,7 +2133,7 @@
         </div>
 
         <div class="day-strip">
-          <span><strong>09:00</strong> Welcome &amp; Opening</span>
+          <span><strong>09:40</strong> Workspace Setup</span>
           <span><strong>11:00</strong> Tea Break</span>
           <span><strong>13:10</strong> Prayer Break &amp; Lunch</span>
           <span><strong>16:15</strong> Closing &amp; Afternoon Snacks</span>
@@ -1982,12 +2142,12 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>Full-Day Roadmap</span><span class="page-num">02 / 22</span></div>
+      <div class="footer-right"><span>Full-Day Roadmap</span><span class="page-num">02 / 23</span></div>
     </footer>
   </section>
 
   <!-- SLIDE 03: SETUP CHECK -->
-  <section class="slide light" data-notes="09:40–10:05: Walk the room to make sure everyone has Antigravity signed in, Chrome open, and one real work task in mind. Volunteers can help anyone who needs Wi-Fi or account sign-in.">
+  <section class="slide light" data-notes="09:40–10:05: Walk the room to make sure everyone has Antigravity installed and signed in with their free Google account, the workshop skill dropped into their skills folder, Chrome open to Gmail and WhatsApp Web, and one quick test prompt running.">
     <div class="slide-inner">
       <div class="eyebrow"><span class="dot"></span>09:40 – 10:05 · Setup Check</div>
       <h2 class="h2">Setting up our <em class="accent">AI workspace</em></h2>
@@ -1996,36 +2156,36 @@
           <div class="setup-item">
             <div class="setup-num">1</div>
             <div>
-              <div class="setup-item-title">Antigravity account</div>
-              <p class="setup-item-desc">Open Antigravity, sign in, and create a fresh folder on your laptop where today’s games, decks, and tools will live.</p>
+              <div class="setup-item-title">Install Antigravity</div>
+              <p class="setup-item-desc">Download &amp; open Antigravity, sign in with your free Google account, and open a fresh workshop folder (<code class="inline-code">File → Open Folder</code>).</p>
             </div>
           </div>
 
           <div class="setup-item">
             <div class="setup-num">2</div>
             <div>
-              <div class="setup-item-title">Chrome ready</div>
-              <p class="setup-item-desc">Keep Google Chrome installed and signed into Gmail and WhatsApp Web so we can connect them smoothly this afternoon.</p>
+              <div class="setup-item-title">Add the Workshop Skill</div>
+              <p class="setup-item-desc">Drop <code class="inline-code">gmail-whatsapp-browser/SKILL.md</code> into <code class="inline-code">.agents/skills/</code> (or <code class="inline-code">~/.gemini/config/skills/</code>) so Antigravity already knows the smart playbooks.</p>
             </div>
           </div>
 
           <div class="setup-item">
             <div class="setup-num">3</div>
             <div>
-              <div class="setup-item-title">1 real work task</div>
-              <p class="setup-item-desc">Pick one task you actually face every week — a meeting deck, a tax calculation, or a crowded inbox you want tamed.</p>
+              <div class="setup-item-title">Keep Chrome Ready</div>
+              <p class="setup-item-desc">Open <code class="inline-code">mail.google.com</code> and <code class="inline-code">web.whatsapp.com</code> signed in normally (ready for the afternoon sessions).</p>
             </div>
           </div>
         </div>
 
         <div class="launch-card">
           <div>
-            <div class="launch-kicker">3-Check Launch Card</div>
+            <div class="launch-kicker">Do This Now · 3 Quick Checks</div>
             <div class="launch-title">Ready to build?</div>
             <div class="launch-checks">
-              <div class="check-row"><span class="check-icon">✓</span><span>Antigravity open &amp; answering prompts</span></div>
-              <div class="check-row"><span class="check-icon">✓</span><span>Chrome open with your everyday tabs</span></div>
-              <div class="check-row"><span class="check-icon">✓</span><span>Zero coding experience required</span></div>
+              <div class="check-row"><span class="check-icon">1</span><span>Open Antigravity &amp; sign in with your free account</span></div>
+              <div class="check-row"><span class="check-icon">2</span><span>Open an empty workshop folder &amp; drop in the skill file</span></div>
+              <div class="check-row"><span class="check-icon">3</span><span>Send one test prompt: <em>“Help me plan a 3-day trip to Cox’s Bazar”</em></span></div>
             </div>
           </div>
           <div class="launch-footer">
@@ -2037,7 +2197,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>Workspace Setup</span><span class="page-num">03 / 22</span></div>
+      <div class="footer-right"><span>Workspace Setup</span><span class="page-num">03 / 23</span></div>
     </footer>
   </section>
 
@@ -2055,7 +2215,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>01 · Childhood Memories</span><span class="page-num">04 / 22</span></div>
+      <div class="footer-right"><span>01 · Childhood Memories</span><span class="page-num">04 / 23</span></div>
     </footer>
   </section>
 
@@ -2105,56 +2265,45 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>01 · Quick Poll</span><span class="page-num">05 / 22</span></div>
+      <div class="footer-right"><span>01 · Quick Poll</span><span class="page-num">05 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 06: LIVE BUILD — NOSTALGIC GAMES & WEBSITES -->
-  <section class="slide dark" data-notes="10:15–11:00: Ask the room to vote or shout out one nostalgic idea! Build it live on screen in Antigravity, play it together, and then give everyone 25 minutes to customize or build their own childhood memory.">
+  <!-- SLIDE 06: LIVE BUILD — NOSTALGIC GAMES & FAMOUS WEBSITES -->
+  <section class="slide dark" data-notes="10:15–11:00: Demo a relatable UI build live (like Google, Amazon, or Yahoo) alongside a 90s arcade game so everyone immediately relates. Splitting the room between games and familiar websites also keeps everyone building comfortably inside free tiers!">
     <div class="slide-inner">
-      <div class="eyebrow"><span class="dot"></span>10:15 – 11:00 · Live Build — Nostalgic Games &amp; Websites</div>
-      <h2 class="h2">Shout out a <em class="accent-dark">memory.</em> We’ll build it live.</h2>
-      <div class="idea-grid">
-        <div class="idea-card">
-          <div>
-            <div class="idea-tag">Idea 01 · Retro Arcade</div>
-            <div class="idea-title">90s Arcade Mini-Game</div>
-            <p class="idea-desc">Classic Snake, Brick Breaker, or Space Defender with crisp pixel art, sound effects, and a live high-score board.</p>
+      <div class="eyebrow"><span class="dot"></span>10:15 – 11:00 · Live Build — Games &amp; Famous Websites</div>
+      <h2 class="h2">Pick a <em class="accent-dark">game</em> or a <em class="accent-dark">famous site.</em> We’ll build it live.</h2>
+      <div class="idea-wrap">
+        <div class="idea-grid">
+          <div class="idea-card" style="padding: 32px 32px;">
+            <div>
+              <div class="idea-tag">Track 01 · Nostalgic Arcade</div>
+              <div class="idea-title" style="font-size: 38px; margin-bottom: 14px;">90s Arcade Mini-Game</div>
+              <p class="idea-desc" style="font-size: 16.5px; line-height: 1.55;">Classic Snake, Brick Breaker, or Space Defender with crisp pixel art, sound effects, and a live high-score board — built and played right in your browser.</p>
+            </div>
+            <span class="idea-prompt" style="font-size: 13.5px; padding: 11px 16px;">“Build a 90s handheld Snake game with keyboard controls.”</span>
           </div>
-          <span class="idea-prompt">“Build a 90s handheld Snake game with keyboard controls.”</span>
+
+          <div class="idea-card dark-alt" style="padding: 32px 32px;">
+            <div>
+              <div class="idea-tag">Track 02 · Familiar Website UI</div>
+              <div class="idea-title" style="font-size: 38px; margin-bottom: 14px;">Recreate a Famous Website</div>
+              <p class="idea-desc" style="font-size: 16.5px; line-height: 1.55;">Google, Amazon, Yahoo, or any site everyone already knows — rebuild its real layout live in minutes so anyone can see how everyday web apps work.</p>
+            </div>
+            <span class="idea-prompt" style="font-size: 13.5px; padding: 11px 16px;">“Build an Amazon-style store UI with search &amp; live cart.”</span>
+          </div>
         </div>
 
-        <div class="idea-card dark-alt">
-          <div>
-            <div class="idea-tag">Idea 02 · Street Sports</div>
-            <div class="idea-title">Gully Cricket Scoreboard</div>
-            <p class="idea-desc">Tap to log runs, overs, one-tip-one-hand outs, and boundary cheers — complete with custom team names.</p>
-          </div>
-          <span class="idea-prompt">“Create a gully cricket scoreboard with sound effects.”</span>
-        </div>
-
-        <div class="idea-card dark-alt">
-          <div>
-            <div class="idea-tag">Idea 03 · Keepsake Site</div>
-            <div class="idea-title">School-Days Slam Book</div>
-            <p class="idea-desc">A flip-through digital slam book for favorite songs, nicknames, best memories, and handwritten-style notes.</p>
-          </div>
-          <span class="idea-prompt">“Design a nostalgic 2000s slam book friends can sign.”</span>
-        </div>
-
-        <div class="idea-card">
-          <div>
-            <div class="idea-tag">Idea 04 · Home &amp; Family</div>
-            <div class="idea-title">Family Recipe Keepsake</div>
-            <p class="idea-desc">Interactive kitchen cards for beloved family dishes with story notes, timers, and automatic serving-size scaling.</p>
-          </div>
-          <span class="idea-prompt">“Build a family recipe card site with a serving slider.”</span>
+        <div class="skills-note-dark">
+          <span><strong>Some build games · some build sites</strong> — splitting creative tracks lets everyone keep building comfortably inside free tiers.</span>
+          <span class="skills-note-tag">Free-Tier Friendly</span>
         </div>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>01 · Live Build</span><span class="page-num">06 / 22</span></div>
+      <div class="footer-right"><span>01 · Live Build</span><span class="page-num">06 / 23</span></div>
     </footer>
   </section>
 
@@ -2177,7 +2326,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>Tea Break</span><span class="page-num">07 / 22</span></div>
+      <div class="footer-right"><span>Tea Break</span><span class="page-num">07 / 23</span></div>
     </footer>
   </section>
 
@@ -2195,7 +2344,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>02 · Everyday Work</span><span class="page-num">08 / 22</span></div>
+      <div class="footer-right"><span>02 · Everyday Work</span><span class="page-num">08 / 23</span></div>
     </footer>
   </section>
 
@@ -2256,7 +2405,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>02 · Across Careers</span><span class="page-num">09 / 22</span></div>
+      <div class="footer-right"><span>02 · Across Careers</span><span class="page-num">09 / 23</span></div>
     </footer>
   </section>
 
@@ -2312,7 +2461,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>02 · Hands-On Lab</span><span class="page-num">10 / 22</span></div>
+      <div class="footer-right"><span>02 · Hands-On Lab</span><span class="page-num">10 / 23</span></div>
     </footer>
   </section>
 
@@ -2362,7 +2511,7 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>02 · Polish &amp; Showcase</span><span class="page-num">11 / 22</span></div>
+      <div class="footer-right"><span>02 · Polish &amp; Showcase</span><span class="page-num">11 / 23</span></div>
     </footer>
   </section>
 
@@ -2379,13 +2528,13 @@
         <div class="rule-accent" style="margin: 0 0 26px 0;"></div>
         <div class="break-pill-row">
           <span class="break-time-pill">Back at 14:15</span>
-          <span class="break-next">Afternoon: Can AI actually use your computer?</span>
+          <span class="break-next">Afternoon: You called the AI all morning — can AI call you?</span>
         </div>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>Prayer &amp; Lunch</span><span class="page-num">12 / 22</span></div>
+      <div class="footer-right"><span>Prayer &amp; Lunch</span><span class="page-num">12 / 23</span></div>
     </footer>
   </section>
 
@@ -2397,45 +2546,45 @@
       <div class="hero-col">
         <div class="chapter-num">03</div>
         <div class="eyebrow"><span class="dot"></span>Chapter 03 · 14:15 – 14:30</div>
-        <h2 class="h-chapter">Can AI <em class="accent-dark">actually</em> use your computer?</h2>
-        <p class="subtitle" style="max-width: 500px;">Why copy-pasting and screenshots hit limits fast — and how clean page reading unlocks free AI.</p>
+        <h2 class="h-chapter">You called the AI. <em class="accent-dark">Can AI call you?</em></h2>
+        <p class="subtitle" style="max-width: 520px;">Can AI actually use your computer — read your emails, prepare replies, and reach out for you on WhatsApp?</p>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>03 · Computer Use</span><span class="page-num">13 / 22</span></div>
+      <div class="footer-right"><span>03 · Computer Use</span><span class="page-num">13 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 14: THE BOTTLENECK & STRUCTURED READING -->
-  <section class="slide light" data-notes="14:15–14:30: Explain the hidden reason most computer-use demos feel slow and expensive: taking screenshots burns ~3,000+ tokens per screen and drains free limits in minutes. Structured reading costs ~500 tokens for 10 emails — and works via MCP or reusable /browser skills.">
+  <!-- SLIDE 14: WHY SKILLS UNLOCK THE FREE TIER -->
+  <section class="slide light" data-notes="14:15–14:30: Keep it simple — no technical math needed! Explain that reusable Skills act like smart playbooks. Without a skill, AI guesses and takes screenshots, burning through free limits and pushing people to paid plans. With a skill, AI gets paid-tier results right on your free plan.">
     <div class="slide-inner">
-      <div class="eyebrow"><span class="dot"></span>14:15 – 14:30 · The Bottleneck &amp; Structured Reading</div>
-      <h2 class="h2">Screenshots waste your <em class="accent-warm">free limit</em></h2>
+      <div class="eyebrow"><span class="dot"></span>14:15 – 14:30 · Why Skills Matter</div>
+      <h2 class="h2">The right <em class="accent">skills</em> unlock paid-level work on the <em class="accent-warm">free tier</em></h2>
       <div class="bn-wrap">
         <div class="bn-compare">
           <div class="bn-panel old">
             <div>
-              <div class="bn-kicker">The Old Way · Screenshot Agents</div>
-              <div class="bn-big">~3,000+</div>
-              <div class="bn-unit-lg">tokens / screen</div>
+              <div class="bn-kicker">Without Skills · Blind Trial &amp; Error</div>
+              <div class="bn-big" style="font-size: 52px;">Paid-tier cost</div>
+              <div class="bn-unit-lg">Slow guesswork on every task</div>
             </div>
             <ul class="bn-bullets">
-              <li><span class="bn-mark-bad">×</span><span>Captures heavy pixel images after every single click</span></li>
-              <li><span class="bn-mark-bad">×</span><span>Guesses button coordinates and loses senders or dates</span></li>
-              <li><span class="bn-mark-bad">×</span><span>Exhausts free AI quotas in just a few minutes</span></li>
+              <li><span class="bn-mark-bad">×</span><span>Takes repeated screenshots and guesses where to click</span></li>
+              <li><span class="bn-mark-bad">×</span><span>Hits free daily limits fast, pushing people toward paid plans</span></li>
+              <li><span class="bn-mark-bad">×</span><span>Re-learns Gmail or WhatsApp from scratch every single time</span></li>
             </ul>
           </div>
 
           <div class="bn-panel new">
             <div>
-              <div class="bn-kicker">Structured Reading · Clean Page Data</div>
-              <div class="bn-big">~500</div>
-              <div class="bn-unit-lg">tokens / 10 emails</div>
+              <div class="bn-kicker">With Reusable Skills · Smart Playbooks</div>
+              <div class="bn-big" style="font-size: 52px;">Free-tier ready</div>
+              <div class="bn-unit-lg">One playbook · Works every time</div>
             </div>
             <ul class="bn-bullets">
-              <li><span class="bn-mark-ok">✓</span><span>Reads clean page text directly — 6× to 10× faster</span></li>
-              <li><span class="bn-mark-ok">✓</span><span>Preserves exact senders, subjects, and timestamps</span></li>
+              <li><span class="bn-mark-ok">✓</span><span>AI already knows the exact steps for Gmail, WhatsApp &amp; work apps</span></li>
+              <li><span class="bn-mark-ok">✓</span><span>Does far more on your free tier at a fraction of the cost</span></li>
               <li><span class="bn-mark-ok">✓</span><span>Runs 100% locally inside your signed-in Chrome tabs</span></li>
             </ul>
           </div>
@@ -2443,15 +2592,15 @@
 
         <div class="skill-callout">
           <div class="skill-callout-text">
-            <strong>Two ways to use structured reading:</strong> Plug in a dedicated <strong>MCP tool</strong> (like Message Browser) or give Antigravity reusable <strong>/browser skills</strong> — same low-token speed on your free plan.
+            <strong>The free-tier secret:</strong> Teach Antigravity a workflow once as a reusable <strong>Skill</strong> (or plug in a ready-made <strong>MCP tool</strong>) — and get paid-tier results without upgrading.
           </div>
-          <span class="skill-badge">MCP or /browser Skills</span>
+          <span class="skill-badge">Skills &amp; MCP</span>
         </div>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>03 · Structured Reading</span><span class="page-num">14 / 22</span></div>
+      <div class="footer-right"><span>03 · Skills &amp; Free Tier</span><span class="page-num">14 / 23</span></div>
     </footer>
   </section>
 
@@ -2469,11 +2618,77 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>04 · MCP &amp; Gmail</span><span class="page-num">15 / 22</span></div>
+      <div class="footer-right"><span>04 · MCP &amp; Gmail</span><span class="page-num">15 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 16: LIVE GMAIL DEMO -->
+  <!-- SLIDE 16: 2-MINUTE CONNECT SETUP -->
+  <section class="slide light" data-notes="14:30–15:05: Give the room 2 minutes to connect Chrome! Recommend Path A (chrome://inspect/#remote-debugging + /browser skill) for everyone because it needs zero extension install and works across Gmail, WhatsApp, and any site. Mention Path B for anyone who wants the visual Chrome Side Panel approval cards.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · 2-Minute Connect Setup</div>
+      <h2 class="h2 compact">Connect Chrome in <em class="accent">three quick steps</em></h2>
+      <div class="connect-wrap">
+        <div class="connect-grid">
+          <div class="connect-card path-a">
+            <div>
+              <span class="connect-kicker">Path A · Recommended for Everyone</span>
+              <div class="connect-title">Chrome Remote Debugging + Skill</div>
+              <p class="connect-tagline">Zero extension install · Works on Gmail, WhatsApp &amp; any website</p>
+              <div class="connect-steps">
+                <div class="connect-step">
+                  <span class="c-step-num">1</span>
+                  <span>Open <code class="inline-code">chrome://inspect/#remote-debugging</code> in Chrome → toggle <strong>Remote Debugging</strong> ON</span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">2</span>
+                  <span>Click <strong>Allow</strong> when Chrome asks <em>“Allow remote debugging?”</em></span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">3</span>
+                  <span>Keep Gmail / WhatsApp open and start with <code class="inline-code">/browser</code> in Antigravity!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connect-card path-b">
+            <div>
+              <span class="connect-kicker">Path B · Optional MCP Extension</span>
+              <div class="connect-title">Message Browser Extension</div>
+              <p class="connect-tagline">Adds visual Side Panel approval cards &amp; 1-click Web Chat copy</p>
+              <div class="connect-steps">
+                <div class="connect-step">
+                  <span class="c-step-num">1</span>
+                  <span>Double-click <code class="inline-code dark">Install-Mac.command</code> or <code class="inline-code dark">Install-Windows.bat</code></span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">2</span>
+                  <span>Chrome → <code class="inline-code dark">chrome://extensions</code> → Developer mode → <strong>Load unpacked</strong> (<code class="inline-code dark">extension</code>)</span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">3</span>
+                  <span>Restart Antigravity → look for the green <span class="badge-green-inline">Connected to AI ✓</span> badge!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-callout">
+          <div class="skill-callout-text">
+            <strong>Both paths run 100% locally on your laptop</strong> — no passwords shared, no cloud middleman.
+          </div>
+          <span class="skill-badge">100% Local · Private</span>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>04 · 2-Minute Setup</span><span class="page-num">16 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 17: LIVE GMAIL DEMO -->
   <section class="slide light" data-notes="14:30–15:05: Show the clean 3-node diagram first (nothing touches external servers, no passwords shared), then switch to Antigravity and run Morning Triage + Smart Drafting live on Gmail!">
     <div class="slide-inner">
       <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · Live Gmail Demo</div>
@@ -2515,7 +2730,7 @@
               <p class="gmail-sub">Turns a noisy inbox into a calm, prioritized 3-part briefing in seconds.</p>
             </div>
             <div class="pill-row">
-              <span class="mini-pill">~500 tokens</span>
+              <span class="mini-pill">Free-tier friendly</span>
               <span class="mini-pill">Exact senders &amp; times</span>
               <span class="mini-pill">Zero screenshots</span>
             </div>
@@ -2538,11 +2753,11 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>04 · Live Gmail Demo</span><span class="page-num">16 / 22</span></div>
+      <div class="footer-right"><span>04 · Live Gmail Demo</span><span class="page-num">17 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 17: HUMAN-IN-THE-LOOP SAFETY -->
+  <!-- SLIDE 18: HUMAN-IN-THE-LOOP SAFETY -->
   <section class="slide light" data-notes="14:30–15:05: The trust moment! Even if you ask AI to send an email, Chrome pauses automatically on this amber approval card in the Side Panel. Nothing leaves your inbox until you click Send Now.">
     <div class="slide-inner">
       <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · Human-in-the-Loop Safety</div>
@@ -2609,11 +2824,11 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>04 · Approval &amp; Controls</span><span class="page-num">17 / 22</span></div>
+      <div class="footer-right"><span>04 · Approval &amp; Controls</span><span class="page-num">18 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 18: CHAPTER 05 -->
+  <!-- SLIDE 19: CHAPTER 05 -->
   <section class="slide dark" data-notes="Chapter 05 (15:05–15:35): Move from email to WhatsApp Web — where most urgent team updates actually happen — and show how one sentence can bridge Gmail and WhatsApp together.">
     <img class="hero-bg" src="assets/hero-ch3-whatsapp.jpg" alt="">
     <div class="hero-scrim-dark"></div>
@@ -2627,11 +2842,11 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>05 · WhatsApp &amp; Integrations</span><span class="page-num">18 / 22</span></div>
+      <div class="footer-right"><span>05 · WhatsApp &amp; Integrations</span><span class="page-num">19 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 19: LIVE WHATSAPP & CROSS-APP MAGIC -->
+  <!-- SLIDE 20: LIVE WHATSAPP & CROSS-APP MAGIC -->
   <section class="slide dark" data-notes="15:05–15:35: Run the unread WhatsApp triage live, then run the signature cross-app Gmail→WhatsApp prompt! Highlight the bottom note: reusable /browser skills let you extend this exact pattern to LinkedIn, Sheets, Notion, or any web app you use.">
     <div class="slide-inner">
       <div class="eyebrow"><span class="dot"></span>15:05 – 15:35 · Live WhatsApp &amp; Cross-App Magic</div>
@@ -2691,11 +2906,11 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>05 · Cross-App Magic</span><span class="page-num">19 / 22</span></div>
+      <div class="footer-right"><span>05 · Cross-App Magic</span><span class="page-num">20 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 20: CHAPTER 06 -->
+  <!-- SLIDE 21: CHAPTER 06 -->
   <section class="slide dark" data-notes="Chapter 06 (15:35–16:15): Zoom out to the full picture of computer-using AI agents — what keyboard-and-mouse agents can handle today, and the four habits that keep your data and reputation safe.">
     <img class="hero-bg" src="assets/hero-ch4-safety.jpg" alt="">
     <div class="hero-scrim-dark"></div>
@@ -2704,16 +2919,16 @@
         <div class="chapter-num">06</div>
         <div class="eyebrow"><span class="dot"></span>Chapter 06 · 15:35 – 16:15</div>
         <h2 class="h-chapter compact">The computer is <em class="accent-dark">yours.</em> AI agents in action.</h2>
-        <p class="subtitle" style="max-width: 500px;">What keyboard-and-mouse agents can do today — and four simple rules that keep you in control.</p>
+        <p class="subtitle" style="max-width: 520px;">Anything you repeat on your computer — clicks, forms, files, emails, messages — can be automated through AI, with you in control.</p>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>06 · AI Agents in Action</span><span class="page-num">20 / 22</span></div>
+      <div class="footer-right"><span>06 · AI Agents in Action</span><span class="page-num">21 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 21: KEYBOARD & MOUSE AGENTS + 4 RULES -->
+  <!-- SLIDE 22: KEYBOARD & MOUSE AGENTS + 4 RULES -->
   <section class="slide light" data-notes="15:35–16:15: Show the three things real-world agents handle smoothly today (web forms, local files/decks, cross-app drafting), then walk through the four everyday rules everyone can remember tomorrow morning.">
     <div class="slide-inner">
       <div class="eyebrow"><span class="dot"></span>15:35 – 16:15 · Keyboard &amp; Mouse Agents + Safety</div>
@@ -2762,38 +2977,38 @@
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>06 · Agents &amp; 4 Rules</span><span class="page-num">21 / 22</span></div>
+      <div class="footer-right"><span>06 · Agents &amp; 4 Rules</span><span class="page-num">22 / 23</span></div>
     </footer>
   </section>
 
-  <!-- SLIDE 22: CLOSING & AFTERNOON SNACKS -->
-  <section class="slide dark" data-notes="16:15–16:30: Give everyone 2 minutes to pick one real workflow they'll run every single week. Thank the room for an incredible full day of building together, invite questions, and enjoy afternoon snacks!">
+  <!-- SLIDE 23: CLOSING & AFTERNOON SNACKS -->
+  <section class="slide dark" data-notes="16:15–16:30: Anchor the single most important takeaway of the entire day — you leave with the confidence that ANYTHING you do within your computer can be automated (or potentially automated) through AI. Give everyone 2 minutes to pick one real task to automate this week, then invite questions and afternoon snacks!">
     <div class="bg-decor">
       <div class="closing-disc"></div>
       <div class="closing-disc-inner"></div>
     </div>
     <div class="slide-inner">
       <div class="closing-wrap">
-        <div class="eyebrow"><span class="dot"></span>16:15 – 16:30 · Closing &amp; Afternoon Snacks</div>
-        <h2 class="h-chapter" style="font-size: 68px;">One workflow. <em class="accent-dark">Every week.</em></h2>
+        <div class="eyebrow"><span class="dot"></span>16:15 – 16:30 · The Takeaway &amp; Afternoon Snacks</div>
+        <h2 class="h-chapter" style="font-size: 62px;">If you do it on a screen, AI <em class="accent-dark">can automate it.</em></h2>
 
         <div class="pledge-card">
-          <div class="pledge-label">Your Weekly Pledge</div>
+          <div class="pledge-label">The Confidence You Leave With</div>
           <div class="pledge-line">
-            Every week, I will use Antigravity to <span class="blank">workflow / task</span>, and save <span class="blank">time saved</span>.
+            Next time I repeat a task on my computer, I will ask Antigravity to automate <span class="blank">your task</span>, and reclaim <span class="blank">time saved</span>.
           </div>
         </div>
 
         <div class="rule-accent" style="margin: 0 0 20px 0;"></div>
         <div class="closing-attrib-main">AI in Action: From Prompting to AI Agents · 26 August 2026</div>
         <div class="closing-attrib-sub">
-          Opening: Omar Al Zabir<span class="sep">·</span>Hands-On: Ishmum Jawad Khan
+          Ishmum Jawad Khan<span class="sep">·</span>Alamin Mahmud
         </div>
       </div>
     </div>
     <footer class="slide-footer">
       <span>AI in Action · 26 Aug 2026</span>
-      <div class="footer-right"><span>Closing &amp; Snacks</span><span class="page-num">22 / 22</span></div>
+      <div class="footer-right"><span>Closing &amp; Snacks</span><span class="page-num">23 / 23</span></div>
     </footer>
   </section>
 
@@ -2802,7 +3017,7 @@
 <!-- Interactive Controls (Hidden in print/PDF) -->
 <nav class="nav-bar" aria-label="Slide navigation">
   <button class="nav-btn" id="prevBtn" type="button" title="Previous slide (←)">← Prev</button>
-  <span class="nav-counter" id="counter">01 / 22</span>
+  <span class="nav-counter" id="counter">01 / 23</span>
   <button class="nav-btn" id="nextBtn" type="button" title="Next slide (→)">Next →</button>
   <button class="nav-btn" id="notesBtn" type="button" title="Speaker notes (N)">Notes</button>
   <button class="nav-btn" id="fsBtn" type="button" title="Fullscreen (F)">Fullscreen</button>
