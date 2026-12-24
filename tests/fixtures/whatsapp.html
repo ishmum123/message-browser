@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WhatsApp Web Fixture</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; display: flex; height: 100vh; }
+    #side { width: 320px; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
+    #pane-side { flex: 1; overflow-y: auto; }
+    #main { flex: 1; display: flex; flex-direction: column; }
+    #main header { padding: 12px; border-bottom: 1px solid #ddd; }
+    [data-testid="conversation-panel-messages"] { flex: 1; overflow-y: auto; padding: 12px; }
+    #main footer { padding: 12px; border-top: 1px solid #ddd; display: flex; gap: 8px; }
+    [data-testid="conversation-compose-box-input"] { flex: 1; min-height: 24px; border: 1px solid #ccc; padding: 6px; }
+    [data-testid="chat-list-search"] { min-height: 24px; border: 1px solid #ccc; padding: 6px; margin: 8px; }
+    [data-testid="cell-frame-container"] { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="app" role="application">
+    <div id="side">
+      <div class="search-bar">
+        <div
+          data-testid="chat-list-search"
+          data-lexical-editor="true"
+          contenteditable="true"
+          role="textbox"
+          aria-label="Search input textbox"
+        ></div>
+        <button type="button" data-testid="search-clear" aria-label="Cancel search">Clear</button>
+      </div>
+      <div id="pane-side">
+        <div data-testid="chat-list" aria-label="Chat list" role="grid"></div>
+      </div>
+    </div>
+
+    <div id="main" data-testid="conversation-panel-wrapper">
+      <header data-testid="conversation-header">
+        <div data-testid="conversation-info-header-chat-title">
+          <span title="Alice Johnson">Alice Johnson</span>
+        </div>
+        <div data-testid="conversation-info-header-chat-subtitle">
+          <span title="online">online</span>
+        </div>
+      </header>
+
+      <div data-testid="conversation-panel-messages" role="region" aria-label="Message list"></div>
+
+      <footer>
+        <div
+          data-testid="conversation-compose-box-input"
+          data-lexical-editor="true"
+          contenteditable="true"
+          role="textbox"
+          aria-label="Type a message"
+        ></div>
+        <button type="button" aria-label="Send" id="wa-send-btn">
+          <span data-icon="wds-ic-send-filled">Send</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      window.__sentMessages = [];
+
+      const CHATS = [
+        {
+          id: 'chat-alice',
+          name: 'Alice Johnson',
+          subtitle: 'online',
+          lastMessage: 'Are we still on for lunch?',
+          timestamp: '10:42 AM',
+          unreadCount: 2,
+          isMuted: false,
+          isGroup: false,
+          isPinned: false,
+          messages: [
+            {
+              id: 'system_2026_12_21',
+              direction: 'system',
+              text: 'Messages and calls are end-to-end encrypted.',
+            },
+            {
+              id: 'false_15550001@c.us_MSG1',
+              direction: 'in',
+              prePlainText: '[10:35 AM, 12/21/2026] \u200eAlice Johnson: ',
+              htmlText: '<span>Hey! Did you review the <span>architecture doc</span>?</span>',
+              reactions: ['👍'],
+            },
+            {
+              id: 'true_15550001@c.us_MSG2',
+              direction: 'out',
+              prePlainText: '[14:05, 21/12/2026] \u200eYou: ',
+              quotedText: 'Hey! Did you review the architecture doc?',
+              htmlText: '<span>Yes, looks super clean!</span>',
+            },
+            {
+              id: 'false_15550001@c.us_MSG3',
+              direction: 'in',
+              prePlainText: '[10:42 AM, 12/21/2026] \u200eAlice Johnson: ',
+              mediaType: 'image',
+              htmlText: '<span>Are we still on for lunch?</span>',
+              reactions: ['🎉'],
+            },
+          ],
+        },
+        {
+          id: 'chat-project-alpha',
+          name: 'Project Alpha',
+          subtitle: 'Alice, David, Maya, You',
+          lastMessage: 'David: Shipped the v2 build!',
+          timestamp: '9:15 AM',
+          unreadCount: 0,
+          isMuted: true,
+          isGroup: true,
+          isPinned: true,
+          messages: [
+            {
+              id: 'false_120363001@g.us_MSG1',
+              direction: 'in',
+              prePlainText: '[9:10 AM, 12/21/2026] \u200eMaya Patel: ',
+              htmlText: '<span>Staging deploy is green.</span>',
+            },
+            {
+              id: 'false_120363001@g.us_MSG2',
+              direction: 'in',
+              prePlainText: '[9:15 AM, 12/21/2026] \u200eDavid Kim: ',
+              htmlText: '<span>Shipped the v2 build!</span>',
+              reactions: ['🚀'],
+            },
+          ],
+        },
+        {
+          id: 'chat-bob',
+          name: 'Bob Smith',
+          subtitle: 'last seen today at 8:50 AM',
+          lastMessage: 'Sent over the Q4 numbers.',
+          timestamp: 'Yesterday',
+          unreadCount: 1,
+          isMuted: false,
+          isGroup: false,
+          isPinned: false,
+          messages: [
+            {
+              id: 'false_15550002@c.us_MSG1',
+              direction: 'in',
+              prePlainText: '[18:20, 20/12/2026] Bob Smith: ',
+              htmlText: '<span>Sent over the Q4 numbers.</span>',
+            },
+          ],
+        },
+        {
+          id: 'chat-carol',
+          name: 'Carol Lee',
+          subtitle: 'last seen Monday',
+          lastMessage: 'Thanks again!',
+          timestamp: 'Monday',
+          unreadCount: 0,
+          isMuted: false,
+          isGroup: false,
+          isPinned: false,
+          messages: [
+            {
+              id: 'true_15550003@c.us_MSG1',
+              direction: 'out',
+              prePlainText: '[11:00 AM, 12/18/2026] You: ',
+              htmlText: '<span>Happy to help!</span>',
+            },
+            {
+              id: 'false_15550003@c.us_MSG2',
+              direction: 'in',
+              prePlainText: '[11:05 AM, 12/18/2026] Carol Lee: ',
+              htmlText: '<span>Thanks again!</span>',
+            },
+          ],
+        },
+      ];
+
+      let activeChatId = 'chat-alice';
+      let currentQuery = '';
+
+      const chatListEl = document.querySelector('[data-testid="chat-list"]');
+      const searchBoxEl = document.querySelector('[data-testid="chat-list-search"]');
+      const searchClearEl = document.querySelector('[data-testid="search-clear"]');
+      const headerEl = document.querySelector('[data-testid="conversation-header"]');
+      const msgContainerEl = document.querySelector('[data-testid="conversation-panel-messages"]');
+      const composeBoxEl = document.querySelector('[data-testid="conversation-compose-box-input"]');
+      const sendBtnEl = document.getElementById('wa-send-btn');
+
+      function getActiveChat() {
+        return CHATS.find((c) => c.id === activeChatId) || CHATS[0];
+      }
+
+      function renderChatList() {
+        chatListEl.innerHTML = '';
+        const q = currentQuery.trim().toLowerCase();
+        const visible = q
+          ? CHATS.filter(
+              (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.lastMessage.toLowerCase().includes(q),
+            )
+          : CHATS;
+
+        for (const chat of visible) {
+          const row = document.createElement('div');
+          row.setAttribute('data-testid', 'cell-frame-container');
+          row.setAttribute('role', 'listitem');
+          row.setAttribute('data-id', chat.id);
+          row.setAttribute('aria-selected', chat.id === activeChatId ? 'true' : 'false');
+
+          const titleWrap = document.createElement('div');
+          titleWrap.setAttribute('data-testid', 'cell-frame-title');
+          const titleSpan = document.createElement('span');
+          titleSpan.setAttribute('title', chat.name);
+          titleSpan.textContent = chat.name;
+          titleWrap.appendChild(titleSpan);
+
+          if (chat.isGroup) {
+            const grpIcon = document.createElement('span');
+            grpIcon.setAttribute('data-icon', 'default-group');
+            grpIcon.setAttribute('aria-label', 'Group chat');
+            titleWrap.appendChild(grpIcon);
+          }
+          row.appendChild(titleWrap);
+
+          const secondary = document.createElement('div');
+          secondary.setAttribute('data-testid', 'cell-frame-secondary');
+          secondary.textContent = chat.timestamp;
+          row.appendChild(secondary);
+
+          const previewWrap = document.createElement('div');
+          const previewSpan = document.createElement('span');
+          previewSpan.setAttribute('data-testid', 'last-msg-status');
+          previewSpan.setAttribute('title', chat.lastMessage);
+          previewSpan.textContent = chat.lastMessage;
+          previewWrap.appendChild(previewSpan);
+          row.appendChild(previewWrap);
+
+          const badges = document.createElement('div');
+          if (chat.unreadCount > 0) {
+            const unread = document.createElement('span');
+            unread.setAttribute('data-testid', 'icon-unread-count');
+            unread.setAttribute('aria-label', chat.unreadCount + ' unread messages');
+            unread.textContent = String(chat.unreadCount);
+            badges.appendChild(unread);
+          }
+          if (chat.isMuted) {
+            const muted = document.createElement('span');
+            muted.setAttribute('data-icon', 'muted');
+            muted.setAttribute('aria-label', 'Muted chat');
+            badges.appendChild(muted);
+          }
+          if (chat.isPinned) {
+            const pinned = document.createElement('span');
+            pinned.setAttribute('data-icon', 'pinned');
+            pinned.setAttribute('aria-label', 'Pinned chat');
+            badges.appendChild(pinned);
+          }
+          row.appendChild(badges);
+
+          row.addEventListener('click', () => {
+            activeChatId = chat.id;
+            renderChatList();
+            renderConversation();
+          });
+
+          chatListEl.appendChild(row);
+        }
+      }
+
+      function renderConversation() {
+        const chat = getActiveChat();
+        headerEl.innerHTML = '';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.setAttribute('data-testid', 'conversation-info-header-chat-title');
+        const titleSpan = document.createElement('span');
+        titleSpan.setAttribute('title', chat.name);
+        titleSpan.textContent = chat.name;
+        titleWrap.appendChild(titleSpan);
+        headerEl.appendChild(titleWrap);
+
+        const subWrap = document.createElement('div');
+        subWrap.setAttribute('data-testid', 'conversation-info-header-chat-subtitle');
+        const subSpan = document.createElement('span');
+        subSpan.setAttribute('title', chat.subtitle);
+        subSpan.textContent = chat.subtitle;
+        subWrap.appendChild(subSpan);
+        headerEl.appendChild(subWrap);
+
+        if (chat.isGroup) {
+          const grpIcon = document.createElement('span');
+          grpIcon.setAttribute('data-icon', 'default-group');
+          grpIcon.setAttribute('aria-label', 'Group info');
+          headerEl.appendChild(grpIcon);
+        }
+
+        msgContainerEl.innerHTML = '';
+        for (const msg of chat.messages) {
+          const row = document.createElement('div');
+          row.setAttribute('role', 'row');
+          row.setAttribute('data-id', msg.id);
+          if (msg.direction === 'in') {
+            row.className = 'message-in';
+          } else if (msg.direction === 'out') {
+            row.className = 'message-out';
+          }
+
+          if (msg.direction === 'system') {
+            const sysDiv = document.createElement('div');
+            sysDiv.textContent = msg.text;
+            row.appendChild(sysDiv);
+          } else {
+            const bubble = document.createElement('div');
+            bubble.setAttribute('data-testid', 'msg-container');
+            if (msg.prePlainText) {
+              bubble.setAttribute('data-pre-plain-text', msg.prePlainText);
+            }
+
+            if (msg.quotedText) {
+              const quoted = document.createElement('div');
+              quoted.setAttribute('data-testid', 'quoted-message');
+              const qSpan = document.createElement('span');
+              qSpan.className = 'selectable-text';
+              qSpan.textContent = msg.quotedText;
+              quoted.appendChild(qSpan);
+              bubble.appendChild(quoted);
+            }
+
+            if (msg.mediaType === 'image') {
+              const thumb = document.createElement('div');
+              thumb.setAttribute('data-testid', 'image-thumb');
+              const img = document.createElement('img');
+              img.setAttribute('alt', 'Photo');
+              img.setAttribute(
+                'src',
+                'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+              );
+              thumb.appendChild(img);
+              bubble.appendChild(thumb);
+            }
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'selectable-text';
+            if (msg.htmlText) {
+              textSpan.innerHTML = msg.htmlText;
+            } else {
+              const inner = document.createElement('span');
+              inner.textContent = msg.text || '';
+              textSpan.appendChild(inner);
+            }
+            bubble.appendChild(textSpan);
+
+            if (Array.isArray(msg.reactions) && msg.reactions.length > 0) {
+              for (const emoji of msg.reactions) {
+                const reactEl = document.createElement('span');
+                reactEl.setAttribute('data-testid', 'reaction-bubble');
+                reactEl.textContent = emoji;
+                bubble.appendChild(reactEl);
+              }
+            }
+
+            row.appendChild(bubble);
+          }
+
+          msgContainerEl.appendChild(row);
+        }
+      }
+
+      function sendCurrentCompose() {
+        const text = (composeBoxEl.textContent || '').trim();
+        if (!text) return;
+        const chat = getActiveChat();
+        const record = {
+          chatId: chat.id,
+          chatName: chat.name,
+          text,
+          timestamp: '10:45 AM',
+        };
+        window.__sentMessages.push(record);
+
+        chat.messages.push({
+          id: 'true_' + chat.id + '_SENT_' + window.__sentMessages.length,
+          direction: 'out',
+          prePlainText: '[10:45 AM, 12/21/2026] You: ',
+          text,
+        });
+        chat.lastMessage = text;
+        chat.timestamp = '10:45 AM';
+        composeBoxEl.innerHTML = '';
+        renderConversation();
+        renderChatList();
+      }
+
+      searchBoxEl.addEventListener('input', () => {
+        currentQuery = searchBoxEl.textContent || '';
+        renderChatList();
+      });
+
+      searchClearEl.addEventListener('click', () => {
+        searchBoxEl.innerHTML = '';
+        currentQuery = '';
+        renderChatList();
+      });
+
+      sendBtnEl.addEventListener('click', () => {
+        sendCurrentCompose();
+      });
+
+      composeBoxEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendCurrentCompose();
+        }
+      });
+
+      renderChatList();
+      renderConversation();
+    })();
+  </script>
+</body>
+</html>

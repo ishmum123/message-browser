@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Message Browser</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="popup-page">
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="icons/icon-32.png" alt="Message Browser" />
+        <span class="brand-title">Message Browser</span>
+      </div>
+      <div class="header-controls">
+        <button id="global-pause-btn" type="button" class="btn btn-xs">Pause AI</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Hero Connection Status -->
+      <section id="hero-status-card" class="hero-card hero-disconnected" aria-live="polite">
+        <div class="hero-main">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <div class="hero-copy">
+            <div id="hero-status-title" class="hero-title">Waiting for Antigravity</div>
+            <div id="hero-status-subtext" class="hero-subtext">
+              Open Antigravity to connect automatically
+            </div>
+          </div>
+        </div>
+        <span id="hero-paused-pill" class="chip badge-warn hidden">Paused</span>
+      </section>
+
+      <!-- Pending Approval Banner (shown only when > 0) -->
+      <div id="pending-banner" class="approval-banner hidden" role="alert">
+        <div class="approval-banner-body">
+          <span class="approval-banner-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2 11 13" />
+              <path d="M22 2 15 22l-4-9-9-4Z" />
+            </svg>
+          </span>
+          <span id="pending-banner-text" class="approval-banner-text">
+            1 message waiting for your approval
+          </span>
+        </div>
+        <button id="pending-review-btn" type="button" class="btn btn-sm btn-primary">
+          Review &amp; Send
+        </button>
+      </div>
+
+      <!-- Your Apps (Gmail & WhatsApp Web) -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">Your Apps</h2>
+        </div>
+        <div id="apps-list" class="list-stack">
+          <div class="empty-state">Checking your open apps…</div>
+        </div>
+      </section>
+
+      <!-- Sending Safety -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">Sending Safety</h2>
+        </div>
+        <div id="safety-options" class="safety-options" role="radiogroup" aria-label="Sending Safety">
+          <button
+            type="button"
+            class="safety-option selected"
+            role="radio"
+            aria-checked="true"
+            data-safety="require_approval"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Ask before sending</span>
+                <span class="chip badge-accent">Recommended</span>
+              </span>
+              <span class="safety-option-desc">AI drafts &amp; asks your OK before sending</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="safety-option"
+            role="radio"
+            aria-checked="false"
+            data-safety="draft_only"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Drafts only</span>
+              </span>
+              <span class="safety-option-desc">Never sends — only prepares drafts</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="safety-option"
+            role="radio"
+            aria-checked="false"
+            data-safety="auto_send"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Send automatically</span>
+              </span>
+              <span class="safety-option-desc">Sends right away without asking</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Collapsible Advanced Settings -->
+      <details class="advanced-details">
+        <summary class="advanced-summary">Advanced settings</summary>
+        <div class="advanced-body">
+          <div class="input-grid">
+            <div class="input-stack">
+              <label for="bridge-port-input">Port</label>
+              <input
+                id="bridge-port-input"
+                class="input"
+                type="number"
+                min="1"
+                max="65535"
+                value="18792"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="input-stack">
+              <label for="bridge-token-input">Token (optional)</label>
+              <input
+                id="bridge-token-input"
+                class="input"
+                type="password"
+                placeholder="Optional access token"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <div class="field-row">
+            <div id="bridge-feedback" class="feedback-line muted-text"></div>
+            <button id="bridge-save-btn" type="button" class="btn btn-sm">
+              Save &amp; Reconnect
+            </button>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <footer class="popup-footer">
+      <button id="open-sidepanel-btn" type="button" class="btn btn-primary btn-block">
+        Open Assistant Panel
+      </button>
+      <div id="sidepanel-feedback" class="feedback-line feedback-err hidden" role="alert"></div>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

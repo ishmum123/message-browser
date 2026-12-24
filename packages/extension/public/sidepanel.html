@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Message Browser — Assistant Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="sidepanel-page">
+    <!-- Compact Top Bar -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img class="brand-icon" src="icons/icon-32.png" alt="Message Browser" />
+          <span class="brand-title">Message Browser</span>
+        </div>
+        <button id="sp-pause-btn" type="button" class="btn btn-xs">Pause AI</button>
+      </div>
+
+      <div class="topbar-row">
+        <div class="topbar-actions">
+          <span id="sp-connection-pill" class="pill pill-disconnected">
+            <span class="pill-dot" aria-hidden="true"></span>
+            <span id="sp-connection-text">Waiting for AI</span>
+          </span>
+          <button
+            id="sp-pending-pill"
+            type="button"
+            class="pill pending-pill-btn hidden"
+          >
+            <span id="sp-pending-text">1 waiting for OK</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Consumer-Friendly Tabs -->
+    <nav class="tabs-nav" role="tablist" aria-label="Assistant Views">
+      <button
+        type="button"
+        class="tab-btn active"
+        role="tab"
+        aria-selected="true"
+        data-tab="home"
+      >
+        Home
+        <span id="tab-badge-home" class="tab-count hidden">0</span>
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        data-tab="activity"
+      >
+        Activity
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        data-tab="webchat"
+      >
+        Web Chat
+      </button>
+    </nav>
+
+    <!-- Tab 1: Home (Default) -->
+    <section id="panel-home" class="tab-panel" role="tabpanel">
+      <!-- Confirmation feedback banner for approval actions -->
+      <div id="home-feedback-banner" class="alert-banner hidden" role="status"></div>
+
+      <!-- Waiting for Your OK (shown when pending approvals > 0) -->
+      <div id="approvals-section" class="approvals-section hidden">
+        <div class="section-header">
+          <h2 class="approvals-section-title">
+            Waiting for Your OK
+            <span id="approvals-count" class="chip badge-warn">0</span>
+          </h2>
+        </div>
+        <div id="approvals-list" class="list-stack"></div>
+      </div>
+
+      <!-- Try Asking Your AI -->
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Try Asking Your AI</h2>
+        </div>
+        <p class="section-subtitle">
+          Copy any example below and paste it into Antigravity to see it in action.
+        </p>
+        <div id="prompt-ideas-list" class="prompt-list"></div>
+      </div>
+
+      <!-- Your Apps -->
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Your Apps</h2>
+        </div>
+        <div id="home-apps-list" class="list-stack">
+          <div class="empty-state">Checking your open apps…</div>
+        </div>
+      </div>
+
+      <!-- Sending Safety -->
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Sending Safety</h2>
+        </div>
+        <div id="sp-safety-options" class="safety-options" role="radiogroup" aria-label="Sending Safety">
+          <button
+            type="button"
+            class="safety-option selected"
+            role="radio"
+            aria-checked="true"
+            data-safety="require_approval"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Ask before sending</span>
+                <span class="chip badge-accent">Recommended</span>
+              </span>
+              <span class="safety-option-desc">AI drafts &amp; asks your OK before sending</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="safety-option"
+            role="radio"
+            aria-checked="false"
+            data-safety="draft_only"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Drafts only</span>
+              </span>
+              <span class="safety-option-desc">Never sends — only prepares drafts</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="safety-option"
+            role="radio"
+            aria-checked="false"
+            data-safety="auto_send"
+          >
+            <span class="safety-radio" aria-hidden="true"></span>
+            <span class="safety-option-body">
+              <span class="safety-option-head">
+                <span class="safety-option-title">Send automatically</span>
+              </span>
+              <span class="safety-option-desc">Sends right away without asking</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Activity -->
+    <section id="panel-activity" class="tab-panel hidden" role="tabpanel">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">
+            Recent Activity
+            <span id="activity-count" class="chip badge-neutral">0</span>
+          </h2>
+          <button id="activity-clear-btn" type="button" class="btn btn-xs">
+            Clear History
+          </button>
+        </div>
+        <p class="section-subtitle">
+          A simple log of everything your AI assistant has checked or written for you.
+        </p>
+        <div id="activity-list" class="list-stack">
+          <div class="empty-state">
+            No activity yet. When your AI checks emails or messages, it will show up here.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Web Chat (ChatGPT / Gemini / Claude.ai) -->
+    <section id="panel-webchat" class="tab-panel hidden" role="tabpanel">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">
+            <span class="step-badge" aria-hidden="true">1</span>
+            Copy from Gmail or WhatsApp
+          </h2>
+        </div>
+        <p class="section-subtitle">
+          Using ChatGPT, Gemini, or Claude in your browser? Copy your latest messages in one click and paste them straight into your AI chat.
+        </p>
+
+        <div class="quick-action-group">
+          <span class="quick-group-label">Gmail</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" data-extract="gm-list">
+              Copy Gmail Inbox
+            </button>
+            <button type="button" class="btn btn-sm" data-extract="gm-unread">
+              Copy Unread Emails
+            </button>
+            <button type="button" class="btn btn-sm" data-extract="gm-read">
+              Copy Open Email
+            </button>
+          </div>
+        </div>
+
+        <div class="quick-action-group">
+          <span class="quick-group-label">WhatsApp</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm" data-extract="wa-list">
+              Copy WhatsApp Chats
+            </button>
+            <button type="button" class="btn btn-sm" data-extract="wa-unread">
+              Copy Unread Chats
+            </button>
+            <button type="button" class="btn btn-sm" data-extract="wa-read">
+              Copy Open Chat
+            </button>
+          </div>
+        </div>
+
+        <div id="relay-extract-status" class="muted-text">
+          Choose what you want to copy above.
+        </div>
+
+        <textarea
+          id="relay-output"
+          class="textarea"
+          rows="6"
+          readonly
+          placeholder="Your copied messages will appear here so you can preview them before pasting…"
+        ></textarea>
+
+        <div class="btn-group">
+          <button
+            id="relay-copy-prompt-btn"
+            type="button"
+            class="btn btn-primary btn-sm"
+            disabled
+          >
+            Copy Ready-to-Paste Prompt
+          </button>
+          <button id="relay-copy-raw-btn" type="button" class="btn btn-sm" disabled>
+            Copy Text Only
+          </button>
+        </div>
+      </div>
+
+      <details id="webchat-step2-details" class="step-details">
+        <summary class="step-summary">
+          <span class="step-summary-left">
+            <span class="step-badge" aria-hidden="true">2</span>
+            <span class="step-summary-title">Run an AI Suggestion</span>
+          </span>
+        </summary>
+        <div class="step-body">
+          <div class="section-header">
+            <p class="section-subtitle">
+              If your browser AI suggested an email or reply action, paste its response below to preview and run it safely.
+            </p>
+            <button id="relay-action-clear-btn" type="button" class="btn btn-xs">Clear</button>
+          </div>
+
+          <textarea
+            id="relay-action-input"
+            class="textarea"
+            rows="4"
+            placeholder="Paste your AI assistant's suggested reply or action here…"
+          ></textarea>
+
+          <div id="relay-action-preview" class="preview-box hidden"></div>
+
+          <div class="field-row">
+            <span id="relay-execute-hint" class="muted-text"></span>
+            <button
+              id="relay-execute-btn"
+              type="button"
+              class="btn btn-primary btn-sm"
+              disabled
+            >
+              Run Safely
+            </button>
+          </div>
+
+          <div id="relay-result-box" class="result-box hidden"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Collapsible Footer: Advanced & Troubleshooting -->
+    <footer class="sidepanel-footer">
+      <details class="advanced-details">
+        <summary class="advanced-summary">Advanced &amp; Troubleshooting</summary>
+        <div class="advanced-body">
+          <div class="advanced-group">
+            <span class="advanced-label">Connection Settings</span>
+            <div class="input-grid">
+              <div class="input-stack">
+                <label for="sp-bridge-port">Port</label>
+                <input
+                  id="sp-bridge-port"
+                  class="input"
+                  type="number"
+                  min="1"
+                  max="65535"
+                  value="18792"
+                  inputmode="numeric"
+                />
+              </div>
+              <div class="input-stack">
+                <label for="sp-bridge-token">Token (optional)</label>
+                <input
+                  id="sp-bridge-token"
+                  class="input"
+                  type="password"
+                  placeholder="Optional access token"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="field-row">
+              <div id="sp-bridge-feedback" class="feedback-line muted-text"></div>
+              <button id="sp-bridge-save-btn" type="button" class="btn btn-sm">
+                Save &amp; Reconnect
+              </button>
+            </div>
+          </div>
+
+          <div class="advanced-group">
+            <div class="section-header">
+              <span class="advanced-label">Page Health Diagnostics</span>
+              <button id="diag-run-all-btn" type="button" class="btn btn-xs">
+                Check Page Health
+              </button>
+            </div>
+            <div id="diag-reports-list" class="list-stack">
+              <div class="empty-state">
+                Click "Check Page Health" to verify Gmail and WhatsApp Web page selectors.
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </footer>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

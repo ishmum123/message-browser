@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gmail Web Fixture</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    header.gmail-top { display: flex; gap: 12px; padding: 10px; border-bottom: 1px solid #ddd; }
+    .gmail-layout { display: flex; }
+    nav.gmail-nav { width: 180px; padding: 12px; border-right: 1px solid #ddd; }
+    [role="main"] { flex: 1; padding: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    tr[role="row"] { border-bottom: 1px solid #eee; cursor: pointer; }
+    td { padding: 8px; }
+    [role="dialog"] {
+      position: fixed; right: 20px; bottom: 0; width: 420px;
+      background: #fff; border: 1px solid #999; padding: 12px;
+    }
+    [contenteditable="true"] { min-height: 60px; border: 1px solid #ccc; padding: 6px; }
+  </style>
+</head>
+<body>
+  <header class="gmail-top">
+    <form role="search" id="gmail-search-form">
+      <input type="text" name="q" aria-label="Search mail" placeholder="Search mail" />
+    </form>
+  </header>
+
+  <div class="gmail-layout">
+    <nav class="gmail-nav">
+      <div gh="cm" role="button" aria-label="Compose" id="gmail-compose-btn">Compose</div>
+    </nav>
+    <div role="main" id="gmail-main"></div>
+  </div>
+
+  <div id="compose-portal"></div>
+
+  <script>
+    (function () {
+      window.__sentEmails = [];
+
+      const THREADS = [
+        {
+          threadId: 'thread-1001',
+          subject: 'Q4 Roadmap & Launch Plan',
+          unread: true,
+          starred: true,
+          hasAttachment: true,
+          dateShort: '10:15 AM',
+          dateFull: 'Mon, Dec 21, 2026 at 10:15 AM',
+          labels: ['Work', 'Priority'],
+          senders: [{ name: 'Alice Johnson', email: 'alice@example.com' }],
+          snippet: 'Attached is the final slide deck for Friday',
+          messages: [
+            {
+              messageId: 'msg-1001-1',
+              senderName: 'Bob Smith',
+              senderEmail: 'bob@example.com',
+              recipients: ['alice@example.com', 'me@example.com'],
+              date: 'Sun, Dec 20, 2026 at 2:00 PM',
+              collapsed: true,
+              bodyHtml: '<p>Hi team, kicking off the Q4 roadmap discussion. Please add your milestones.</p>',
+              attachments: [],
+            },
+            {
+              messageId: 'msg-1001-2',
+              senderName: 'Alice Johnson',
+              senderEmail: 'alice@example.com',
+              recipients: ['me@example.com', 'bob@example.com'],
+              date: 'Mon, Dec 21, 2026 at 10:15 AM',
+              collapsed: false,
+              bodyHtml:
+                '<p>Attached is the final slide deck for Friday.</p>' +
+                '<p>Let me know if anything is missing.</p>' +
+                '<div class="gmail_quote">On Sun, Dec 20, 2026 Bob Smith wrote:<br/>&gt; Earlier quoted history here.</div>',
+              attachments: [
+                {
+                  filename: 'Q4-Roadmap-2026.pdf',
+                  downloadUrl: 'application/pdf:Q4-Roadmap-2026.pdf:https://mail.google.com/att/1',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          threadId: 'thread-1002',
+          subject: 'Invoice #4092 Approved',
+          unread: false,
+          starred: false,
+          hasAttachment: false,
+          dateShort: 'Dec 20',
+          dateFull: 'Sun, Dec 20, 2026 at 4:20 PM',
+          labels: ['Finance'],
+          senders: [
+            { name: 'Bob Smith', email: 'bob@example.com' },
+            { name: 'Carol Lee', email: 'carol@example.com' },
+          ],
+          snippet: 'Finance signed off on the Q4 vendor invoice',
+          messages: [
+            {
+              messageId: 'msg-1002-1',
+              senderName: 'Carol Lee',
+              senderEmail: 'carol@example.com',
+              recipients: ['me@example.com'],
+              date: 'Sun, Dec 20, 2026 at 4:20 PM',
+              collapsed: false,
+              bodyHtml: '<p>Finance signed off on the Q4 vendor invoice. Payment is scheduled.</p>',
+              attachments: [],
+            },
+          ],
+        },
+        {
+          threadId: 'thread-1003',
+          subject: '[message-browser] PR #42: Chrome E2E suite',
+          unread: true,
+          starred: false,
+          hasAttachment: false,
+          dateShort: 'Dec 20',
+          dateFull: 'Sun, Dec 20, 2026 at 9:05 AM',
+          labels: ['GitHub'],
+          senders: [{ name: 'GitHub', email: 'notifications@github.com' }],
+          snippet: 'All checks have passed on the adapter tests',
+          messages: [
+            {
+              messageId: 'msg-1003-1',
+              senderName: 'GitHub',
+              senderEmail: 'notifications@github.com',
+              recipients: ['me@example.com'],
+              date: 'Sun, Dec 20, 2026 at 9:05 AM',
+              collapsed: false,
+              bodyHtml: '<p>All checks have passed on the adapter tests.</p>',
+              attachments: [],
+            },
+          ],
+        },
+        {
+          threadId: 'thread-1004',
+          subject: 'Offsite Dinner Reservations',
+          unread: false,
+          starred: true,
+          hasAttachment: true,
+          dateShort: 'Dec 19',
+          dateFull: 'Sat, Dec 19, 2026 at 6:00 PM',
+          labels: ['Team'],
+          senders: [{ name: 'Carol Lee', email: 'carol@example.com' }],
+          snippet: 'Booked a table for 8 at 7:30 PM',
+          messages: [
+            {
+              messageId: 'msg-1004-1',
+              senderName: 'Carol Lee',
+              senderEmail: 'carol@example.com',
+              recipients: ['me@example.com'],
+              date: 'Sat, Dec 19, 2026 at 6:00 PM',
+              collapsed: false,
+              bodyHtml: '<p>Booked a table for 8 at 7:30 PM at Bistro Verde.</p>',
+              attachments: [
+                {
+                  filename: 'reservation.ics',
+                  downloadUrl: 'text/calendar:reservation.ics:https://mail.google.com/att/2',
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const mainEl = document.getElementById('gmail-main');
+      const searchForm = document.getElementById('gmail-search-form');
+      const searchInput = searchForm.querySelector('input[name="q"]');
+      const composeBtn = document.getElementById('gmail-compose-btn');
+      const composePortal = document.getElementById('compose-portal');
+
+      let currentQuery = '';
+      let activeThread = null;
+
+      function filterThreads(query) {
+        const q = (query || '').trim().toLowerCase();
+        if (!q) return THREADS;
+        return THREADS.filter((t) => {
+          if (q === 'is:unread') return t.unread;
+          if (q === 'is:starred') return t.starred;
+          if (q.startsWith('from:')) {
+            const target = q.slice('from:'.length).trim();
+            return t.senders.some(
+              (s) =>
+                s.name.toLowerCase().includes(target) ||
+                s.email.toLowerCase().includes(target),
+            );
+          }
+          return (
+            t.subject.toLowerCase().includes(q) ||
+            t.snippet.toLowerCase().includes(q) ||
+            t.labels.some((l) => l.toLowerCase().includes(q)) ||
+            t.senders.some(
+              (s) =>
+                s.name.toLowerCase().includes(q) ||
+                s.email.toLowerCase().includes(q),
+            )
+          );
+        });
+      }
+
+      function renderThreadList() {
+        activeThread = null;
+        mainEl.innerHTML = '';
+        const table = document.createElement('table');
+        const tbody = document.createElement('tbody');
+        const rows = filterThreads(currentQuery);
+
+        for (const thread of rows) {
+          const tr = document.createElement('tr');
+          tr.setAttribute('role', 'row');
+          tr.setAttribute('data-legacy-thread-id', thread.threadId);
+          tr.className = thread.unread ? 'zA zE' : 'zA yO';
+
+          // Star cell
+          const starTd = document.createElement('td');
+          const starSpan = document.createElement('span');
+          starSpan.setAttribute('aria-label', thread.starred ? 'Starred' : 'Not starred');
+          starSpan.textContent = thread.starred ? '★' : '☆';
+          starTd.appendChild(starSpan);
+          tr.appendChild(starTd);
+
+          // Sender cell
+          const senderTd = document.createElement('td');
+          senderTd.className = 'yX';
+          thread.senders.forEach((s, idx) => {
+            if (idx > 0) senderTd.appendChild(document.createTextNode(', '));
+            const sSpan = document.createElement('span');
+            sSpan.setAttribute('email', s.email);
+            sSpan.setAttribute('name', s.name);
+            sSpan.className = thread.unread ? 'zF' : 'yP';
+            sSpan.textContent = s.name;
+            senderTd.appendChild(sSpan);
+          });
+          tr.appendChild(senderTd);
+
+          // Subject + labels + snippet cell
+          const subjTd = document.createElement('td');
+          for (const lbl of thread.labels) {
+            const lblSpan = document.createElement('span');
+            lblSpan.className = 'av';
+            lblSpan.textContent = lbl;
+            subjTd.appendChild(lblSpan);
+            subjTd.appendChild(document.createTextNode(' '));
+          }
+          const bog = document.createElement('span');
+          bog.className = 'bog';
+          bog.textContent = thread.subject;
+          subjTd.appendChild(bog);
+
+          const snip = document.createElement('span');
+          snip.className = 'y2';
+          snip.textContent = ' - ' + thread.snippet;
+          subjTd.appendChild(snip);
+          tr.appendChild(subjTd);
+
+          // Attachment cell
+          const attTd = document.createElement('td');
+          if (thread.hasAttachment) {
+            const attSpan = document.createElement('span');
+            attSpan.setAttribute('aria-label', 'Has attachment');
+            attSpan.textContent = '📎';
+            attTd.appendChild(attSpan);
+          }
+          tr.appendChild(attTd);
+
+          // Date cell
+          const dateTd = document.createElement('td');
+          dateTd.className = 'xW';
+          const dateSpan = document.createElement('span');
+          dateSpan.setAttribute('title', thread.dateFull);
+          dateSpan.textContent = thread.dateShort;
+          dateTd.appendChild(dateSpan);
+          tr.appendChild(dateTd);
+
+          tr.addEventListener('click', () => {
+            renderThreadView(thread);
+          });
+
+          tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+        mainEl.appendChild(table);
+      }
+
+      function renderThreadView(thread) {
+        activeThread = thread;
+        mainEl.innerHTML = '';
+
+        const h2 = document.createElement('h2');
+        h2.setAttribute('data-legacy-thread-id', thread.threadId);
+        h2.textContent = thread.subject;
+        mainEl.appendChild(h2);
+
+        const labelBar = document.createElement('div');
+        for (const lbl of thread.labels) {
+          const span = document.createElement('span');
+          span.className = 'hN';
+          span.textContent = lbl;
+          labelBar.appendChild(span);
+        }
+        mainEl.appendChild(labelBar);
+
+        const list = document.createElement('div');
+        list.setAttribute('role', 'list');
+
+        for (const msg of thread.messages) {
+          const item = document.createElement('div');
+          item.setAttribute('role', 'listitem');
+          item.setAttribute('data-message-id', msg.messageId);
+          item.setAttribute('aria-expanded', msg.collapsed ? 'false' : 'true');
+
+          const renderMsgContents = () => {
+            item.innerHTML = '';
+            item.setAttribute('aria-expanded', msg.collapsed ? 'false' : 'true');
+
+            const meta = document.createElement('div');
+            const senderSpan = document.createElement('span');
+            senderSpan.className = 'gD';
+            senderSpan.setAttribute('email', msg.senderEmail);
+            senderSpan.setAttribute('name', msg.senderName);
+            senderSpan.textContent = msg.senderName;
+            meta.appendChild(senderSpan);
+
+            const recWrap = document.createElement('span');
+            recWrap.className = 'hb';
+            for (const rec of msg.recipients) {
+              const rSpan = document.createElement('span');
+              rSpan.setAttribute('email', rec);
+              rSpan.textContent = rec;
+              recWrap.appendChild(rSpan);
+            }
+            meta.appendChild(recWrap);
+
+            const dateSpan = document.createElement('span');
+            dateSpan.className = 'g3';
+            dateSpan.setAttribute('title', msg.date);
+            dateSpan.textContent = msg.date;
+            meta.appendChild(dateSpan);
+
+            item.appendChild(meta);
+
+            if (!msg.collapsed) {
+              const bodyDiv = document.createElement('div');
+              bodyDiv.className = 'a3s';
+              bodyDiv.innerHTML = msg.bodyHtml;
+              item.appendChild(bodyDiv);
+
+              if (msg.attachments && msg.attachments.length > 0) {
+                const attWrap = document.createElement('div');
+                for (const att of msg.attachments) {
+                  const chip = document.createElement('span');
+                  chip.className = 'aV3';
+                  chip.setAttribute('download_url', att.downloadUrl);
+                  chip.textContent = att.filename;
+                  attWrap.appendChild(chip);
+                }
+                item.appendChild(attWrap);
+              }
+            }
+          };
+
+          item.addEventListener('click', () => {
+            if (msg.collapsed) {
+              msg.collapsed = false;
+              renderMsgContents();
+            }
+          });
+
+          renderMsgContents();
+          list.appendChild(item);
+        }
+
+        mainEl.appendChild(list);
+
+        const actionsBar = document.createElement('div');
+        const replyBtn = document.createElement('div');
+        replyBtn.setAttribute('role', 'button');
+        replyBtn.setAttribute('aria-label', 'Reply');
+        replyBtn.setAttribute('data-tooltip', 'Reply');
+        replyBtn.textContent = 'Reply';
+
+        const replyAllBtn = document.createElement('div');
+        replyAllBtn.setAttribute('role', 'button');
+        replyAllBtn.setAttribute('aria-label', 'Reply all');
+        replyAllBtn.setAttribute('data-tooltip', 'Reply all');
+        replyAllBtn.textContent = 'Reply all';
+
+        const replyComposerHost = document.createElement('div');
+        replyComposerHost.id = 'inline-reply-host';
+
+        function openInlineReply(isReplyAll) {
+          replyComposerHost.innerHTML = '';
+          const box = document.createElement('div');
+          box.className = 'inline-reply-box';
+
+          const bodyEditor = document.createElement('div');
+          bodyEditor.setAttribute('role', 'textbox');
+          bodyEditor.setAttribute('aria-label', 'Message Body');
+          bodyEditor.setAttribute('contenteditable', 'true');
+          box.appendChild(bodyEditor);
+
+          const sendReplyBtn = document.createElement('div');
+          sendReplyBtn.setAttribute('role', 'button');
+          sendReplyBtn.setAttribute('aria-label', 'Send');
+          sendReplyBtn.setAttribute('data-tooltip', 'Send');
+          sendReplyBtn.textContent = 'Send';
+          sendReplyBtn.addEventListener('click', () => {
+            const text = (bodyEditor.textContent || '').trim();
+            window.__sentEmails.push({
+              type: 'reply',
+              replyAll: isReplyAll,
+              threadId: thread.threadId,
+              subject: thread.subject,
+              body: text,
+            });
+            replyComposerHost.innerHTML = '';
+          });
+          box.appendChild(sendReplyBtn);
+          replyComposerHost.appendChild(box);
+        }
+
+        replyBtn.addEventListener('click', () => openInlineReply(false));
+        replyAllBtn.addEventListener('click', () => openInlineReply(true));
+
+        actionsBar.appendChild(replyBtn);
+        actionsBar.appendChild(replyAllBtn);
+        mainEl.appendChild(actionsBar);
+        mainEl.appendChild(replyComposerHost);
+      }
+
+      function openComposeDialog() {
+        composePortal.innerHTML = '';
+        const dialog = document.createElement('div');
+        dialog.setAttribute('role', 'dialog');
+        dialog.setAttribute('aria-label', 'New Message');
+
+        const toInput = document.createElement('input');
+        toInput.type = 'text';
+        toInput.setAttribute('aria-label', 'To');
+        toInput.name = 'to';
+        dialog.appendChild(toInput);
+
+        const ccInput = document.createElement('input');
+        ccInput.type = 'text';
+        ccInput.setAttribute('aria-label', 'Cc');
+        ccInput.name = 'cc';
+        dialog.appendChild(ccInput);
+
+        const bccInput = document.createElement('input');
+        bccInput.type = 'text';
+        bccInput.setAttribute('aria-label', 'Bcc');
+        bccInput.name = 'bcc';
+        dialog.appendChild(bccInput);
+
+        const subjInput = document.createElement('input');
+        subjInput.type = 'text';
+        subjInput.name = 'subjectbox';
+        subjInput.setAttribute('aria-label', 'Subject');
+        dialog.appendChild(subjInput);
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.setAttribute('role', 'textbox');
+        bodyDiv.setAttribute('aria-label', 'Message Body');
+        bodyDiv.setAttribute('contenteditable', 'true');
+        dialog.appendChild(bodyDiv);
+
+        const sendBtn = document.createElement('div');
+        sendBtn.setAttribute('role', 'button');
+        sendBtn.setAttribute('aria-label', 'Send');
+        sendBtn.setAttribute('data-tooltip', 'Send');
+        sendBtn.textContent = 'Send';
+        sendBtn.addEventListener('click', () => {
+          window.__sentEmails.push({
+            type: 'compose',
+            to: toInput.value,
+            cc: ccInput.value,
+            bcc: bccInput.value,
+            subject: subjInput.value,
+            body: (bodyDiv.textContent || '').trim(),
+          });
+          composePortal.innerHTML = '';
+        });
+        dialog.appendChild(sendBtn);
+
+        composePortal.appendChild(dialog);
+      }
+
+      composeBtn.addEventListener('click', openComposeDialog);
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentQuery = searchInput.value;
+        renderThreadList();
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          currentQuery = searchInput.value;
+          renderThreadList();
+        }
+      });
+
+      renderThreadList();
+    })();
+  </script>
+</body>
+</html>

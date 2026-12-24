@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gmail Web Degraded Fixture</title>
+</head>
+<body>
+  <div class="top-bar">
+    <input type="text" name="q" id="degraded-gmail-search" />
+  </div>
+
+  <div class="nav-bar">
+    <div class="T-I-KE" id="degraded-compose-btn">Compose</div>
+  </div>
+
+  <div role="main" id="degraded-gmail-main"></div>
+
+  <script>
+    (function () {
+      const THREADS = [
+        {
+          subject: 'Degraded Mode Budget Review',
+          senderName: 'Alice Johnson',
+          senderEmail: 'alice@example.com',
+          snippet: 'Fallback structural table parsing works',
+          date: 'Dec 21',
+          unread: true,
+          messages: [
+            {
+              senderName: 'Alice Johnson',
+              senderEmail: 'alice@example.com',
+              date: 'Mon, Dec 21, 2026 at 11:00 AM',
+              bodyHtml:
+                '<p>This thread body uses data-message-body instead of .a3s.</p>' +
+                '<div class="gmail_quote">&gt; Quoted text stripped in degraded mode too.</div>',
+            },
+          ],
+        },
+        {
+          subject: 'Degraded Archive Notice',
+          senderName: 'Bob Smith',
+          senderEmail: 'bob@example.com',
+          snippet: 'Second fallback row',
+          date: 'Dec 19',
+          unread: false,
+          messages: [
+            {
+              senderName: 'Bob Smith',
+              senderEmail: 'bob@example.com',
+              date: 'Sat, Dec 19, 2026 at 3:15 PM',
+              bodyHtml: '<p>Archive completed cleanly.</p>',
+            },
+          ],
+        },
+      ];
+
+      const mainEl = document.getElementById('degraded-gmail-main');
+      const searchEl = document.getElementById('degraded-gmail-search');
+
+      function renderList(query) {
+        mainEl.innerHTML = '';
+        const table = document.createElement('table');
+        const tbody = document.createElement('tbody');
+        const q = (query || '').trim().toLowerCase();
+
+        for (const thread of THREADS) {
+          if (
+            q &&
+            !thread.subject.toLowerCase().includes(q) &&
+            !thread.senderName.toLowerCase().includes(q)
+          ) {
+            continue;
+          }
+
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-unread', thread.unread ? 'true' : 'false');
+
+          const senderTd = document.createElement('td');
+          const senderSpan = document.createElement('span');
+          senderSpan.setAttribute('email', thread.senderEmail);
+          senderSpan.setAttribute('name', thread.senderName);
+          senderSpan.textContent = thread.senderName;
+          senderTd.appendChild(senderSpan);
+          tr.appendChild(senderTd);
+
+          const subjTd = document.createElement('td');
+          const bog = document.createElement('span');
+          bog.className = 'bog';
+          bog.textContent = thread.subject;
+          subjTd.appendChild(bog);
+
+          const snip = document.createElement('span');
+          snip.className = 'y2';
+          snip.textContent = ' - ' + thread.snippet;
+          subjTd.appendChild(snip);
+          tr.appendChild(subjTd);
+
+          const dateTd = document.createElement('td');
+          const dateSpan = document.createElement('span');
+          dateSpan.setAttribute('title', thread.date);
+          dateSpan.textContent = thread.date;
+          dateTd.appendChild(dateSpan);
+          tr.appendChild(dateTd);
+
+          tr.addEventListener('click', () => renderThread(thread));
+          tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+        mainEl.appendChild(table);
+      }
+
+      function renderThread(thread) {
+        mainEl.innerHTML = '';
+
+        const h2 = document.createElement('h2');
+        h2.textContent = thread.subject;
+        mainEl.appendChild(h2);
+
+        for (const msg of thread.messages) {
+          const card = document.createElement('div');
+          card.className = 'adn ads';
+
+          const senderSpan = document.createElement('span');
+          senderSpan.setAttribute('email', msg.senderEmail);
+          senderSpan.setAttribute('name', msg.senderName);
+          senderSpan.textContent = msg.senderName;
+          card.appendChild(senderSpan);
+
+          const dateSpan = document.createElement('span');
+          dateSpan.setAttribute('title', msg.date);
+          dateSpan.textContent = msg.date;
+          card.appendChild(dateSpan);
+
+          const bodyDiv = document.createElement('div');
+          bodyDiv.setAttribute('data-message-body', 'true');
+          bodyDiv.innerHTML = msg.bodyHtml;
+          card.appendChild(bodyDiv);
+
+          mainEl.appendChild(card);
+        }
+      }
+
+      searchEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          renderList(searchEl.value);
+        }
+      });
+
+      renderList('');
+    })();
+  </script>
+</body>
+</html>

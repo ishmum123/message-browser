@@ -1,0 +1,22 @@
+{
+  "name": "message-browser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "typecheck": "bun x tsc --noEmit",
+    "test": "bun test",
+    "test:chrome": "bun run tests/chrome-smoke.ts",
+    "mcp": "bun run packages/bridge/src/cli.ts",
+    "setup:agy": "node scripts/setup-agy.mjs",
+    "package:workshop": "bun run scripts/package-workshop.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.5.5",
+    "typescript": "5.6.2"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@message-browser/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@message-browser/shared": "workspace:*",
+    "@message-browser/adapters": "workspace:*"
+  }
+}

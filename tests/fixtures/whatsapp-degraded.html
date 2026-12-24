@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WhatsApp Web Degraded Fixture</title>
+</head>
+<body>
+  <div id="app" role="application">
+    <div id="side">
+      <div class="search-wrapper">
+        <div contenteditable="true" id="degraded-search"></div>
+      </div>
+      <div id="pane-side">
+        <div id="degraded-chat-list"></div>
+      </div>
+    </div>
+
+    <div id="main">
+      <header id="degraded-header">
+        <span title="Alice Johnson">Alice Johnson</span>
+        <span title="online">online</span>
+      </header>
+
+      <div id="degraded-messages"></div>
+
+      <footer>
+        <div contenteditable="true" id="degraded-compose"></div>
+        <button type="button" aria-label="Send" id="degraded-send">Send</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      window.__sentMessages = [];
+
+      const CHATS = [
+        {
+          id: 'alice-fallback',
+          name: 'Alice Johnson',
+          subtitle: 'online',
+          lastMessage: 'Fallback chat message',
+          timestamp: '10:42 AM',
+          unreadCount: 2,
+          messages: [
+            {
+              direction: 'in',
+              prePlainText: '[10:40 AM, 12/21/2026] \u200eAlice Johnson: ',
+              text: 'Message parsed via ARIA row fallback.',
+            },
+            {
+              direction: 'out',
+              prePlainText: '[10:42 AM, 12/21/2026] You: ',
+              text: 'Confirming fallback works!',
+            },
+          ],
+        },
+        {
+          id: 'bob-fallback',
+          name: 'Bob Smith',
+          subtitle: 'offline',
+          lastMessage: 'See you tomorrow',
+          timestamp: 'Yesterday',
+          unreadCount: 0,
+          messages: [
+            {
+              direction: 'in',
+              prePlainText: '[09:15, 20/12/2026] Bob Smith: ',
+              text: 'See you tomorrow',
+            },
+          ],
+        },
+      ];
+
+      let activeIdx = 0;
+      const listEl = document.getElementById('degraded-chat-list');
+      const headerEl = document.getElementById('degraded-header');
+      const msgsEl = document.getElementById('degraded-messages');
+      const composeEl = document.getElementById('degraded-compose');
+      const sendBtn = document.getElementById('degraded-send');
+      const searchEl = document.getElementById('degraded-search');
+
+      function renderChats(filter) {
+        listEl.innerHTML = '';
+        const q = (filter || '').trim().toLowerCase();
+        CHATS.forEach((chat, idx) => {
+          if (q && !chat.name.toLowerCase().includes(q)) return;
+          const row = document.createElement('div');
+          row.setAttribute('role', 'listitem');
+          row.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+
+          const nameSpan = document.createElement('span');
+          nameSpan.setAttribute('title', chat.name);
+          nameSpan.textContent = chat.name;
+          row.appendChild(nameSpan);
+
+          const timeSpan = document.createElement('span');
+          timeSpan.textContent = chat.timestamp;
+          row.appendChild(timeSpan);
+
+          const previewSpan = document.createElement('span');
+          previewSpan.setAttribute('dir', 'auto');
+          previewSpan.textContent = chat.lastMessage;
+          row.appendChild(previewSpan);
+
+          if (chat.unreadCount > 0) {
+            const unread = document.createElement('span');
+            unread.setAttribute('aria-label', chat.unreadCount + ' unread messages');
+            unread.textContent = String(chat.unreadCount);
+            row.appendChild(unread);
+          }
+
+          row.addEventListener('click', () => {
+            activeIdx = idx;
+            renderChats(searchEl.textContent || '');
+            renderMessages();
+          });
+
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderMessages() {
+        const chat = CHATS[activeIdx];
+        headerEl.innerHTML = '';
+        const nameSpan = document.createElement('span');
+        nameSpan.setAttribute('title', chat.name);
+        nameSpan.textContent = chat.name;
+        headerEl.appendChild(nameSpan);
+
+        const subSpan = document.createElement('span');
+        subSpan.setAttribute('title', chat.subtitle);
+        subSpan.textContent = chat.subtitle;
+        headerEl.appendChild(subSpan);
+
+        msgsEl.innerHTML = '';
+        for (const msg of chat.messages) {
+          const row = document.createElement('div');
+          row.setAttribute('role', 'row');
+          row.className = msg.direction === 'out' ? 'message-out' : 'message-in';
+          row.setAttribute('data-pre-plain-text', msg.prePlainText);
+          const span = document.createElement('span');
+          span.className = 'selectable-text';
+          span.textContent = msg.text;
+          row.appendChild(span);
+          msgsEl.appendChild(row);
+        }
+      }
+
+      function doSend() {
+        const text = (composeEl.textContent || '').trim();
+        if (!text) return;
+        const chat = CHATS[activeIdx];
+        window.__sentMessages.push({ chatName: chat.name, text });
+        chat.messages.push({
+          direction: 'out',
+          prePlainText: '[10:50 AM, 12/21/2026] You: ',
+          text,
+        });
+        composeEl.innerHTML = '';
+        renderMessages();
+      }
+
+      searchEl.addEventListener('input', () => {
+        renderChats(searchEl.textContent || '');
+      });
+
+      sendBtn.addEventListener('click', doSend);
+      composeEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          doSend();
+        }
+      });
+
+      renderChats('');
+      renderMessages();
+    })();
+  </script>
+</body>
+</html>
