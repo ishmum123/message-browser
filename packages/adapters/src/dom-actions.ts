@@ -521,8 +521,9 @@ export function setRichTextInput(
 
         const afterPasteText = normalizeText(el.textContent);
         if (
-          (afterPasteText !== beforePasteText || pasteEvent.defaultPrevented) &&
-          verifyInsertedText(el, text, clearFirst, clearFirst)
+          pasteEvent.defaultPrevented ||
+          (afterPasteText !== beforePasteText &&
+            verifyInsertedText(el, text, clearFirst, clearFirst))
         ) {
           return true;
         }

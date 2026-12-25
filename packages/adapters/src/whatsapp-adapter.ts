@@ -228,12 +228,17 @@ export const WHATSAPP_SELECTORS = {
     candidates: [
       {
         tier: 'data',
-        selector: '[data-testid="conversation-compose-box-input"]',
-        description: 'Compose box input testid',
+        selector: '[data-testid="conversation-compose-box-input"][contenteditable="true"]',
+        description: 'Compose box contenteditable testid',
       },
       {
         tier: 'data',
-        selector: '#main footer [data-lexical-editor="true"]',
+        selector: '[data-testid="conversation-compose-box-input"] [contenteditable="true"]',
+        description: 'Contenteditable inside compose box wrapper testid',
+      },
+      {
+        tier: 'data',
+        selector: '#main footer [data-lexical-editor="true"][contenteditable="true"]',
         description: 'Footer Lexical compose editor',
       },
       {
@@ -1293,12 +1298,41 @@ export class WhatsAppAdapter {
       };
     }
 
-    const inserted = setRichTextInput(composeMatch.element, opts.text, {
+    const composeEl =
+      composeMatch.element.getAttribute('contenteditable') === 'true'
+        ? composeMatch.element
+        : (safeQuerySelector<HTMLElement>(
+            composeMatch.element,
+            '[contenteditable="true"]',
+          ) ?? composeMatch.element);
+
+    // Click and focus composer so Lexical initializes its active selection
+    safeClick(composeEl);
+    if (typeof composeEl.focus === 'function') {
+      try {
+        composeEl.focus();
+      } catch {
+        // Ignore focus errors in headless DOMs
+      }
+    }
+    await delay(40);
+
+    const inserted = setRichTextInput(composeEl, opts.text, {
       mode: 'lexical',
       clearFirst: true,
     });
 
-    if (!inserted) {
+    const committed =
+      inserted &&
+      (normalizeText(opts.text) === '' ||
+        Boolean(
+          await waitForCondition(
+            () => normalizeText(composeEl.textContent).length > 0,
+            { timeoutMs: 700, root: composeEl },
+          ),
+        ));
+
+    if (!committed) {
       return {
         ok: false,
         outcome: {
@@ -1312,7 +1346,7 @@ export class WhatsAppAdapter {
       };
     }
 
-    return { ok: true, composeEl: composeMatch.element, target };
+    return { ok: true, composeEl, target };
   }
 
   async draftMessage(opts: {

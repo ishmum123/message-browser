@@ -428,10 +428,13 @@ Uses `form[role="search"] input[name="q"]` plus `#search/<encoded>` hash navigat
 (async () => {
   const text = 'On my way!', sendNow = false;
   const clean = (s) => (s || '').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim();
-  const box = document.querySelector('[data-testid="conversation-compose-box-input"], #main footer [data-lexical-editor="true"], #main footer [role="textbox"][contenteditable="true"]');
+  const rawBox = document.querySelector('[data-testid="conversation-compose-box-input"][contenteditable="true"], [data-testid="conversation-compose-box-input"] [contenteditable="true"], #main footer [data-lexical-editor="true"][contenteditable="true"], #main footer [role="textbox"][contenteditable="true"], #main footer [contenteditable="true"]');
+  const box = rawBox && rawBox.getAttribute('contenteditable') === 'true' ? rawBox : rawBox?.querySelector('[contenteditable="true"]');
   if (!box) return 'ERROR: WhatsApp compose box not found (open a chat first).';
 
+  box.click();
   box.focus();
+  await new Promise((r) => setTimeout(r, 40));
   const sel = window.getSelection(), range = document.createRange();
   range.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(range);
   const firstLine = clean(text.replace(/\r\n?/g, '\n').split('\n').find((l) => l.trim()) || '');
@@ -440,6 +443,7 @@ Uses `form[role="search"] input[name="q"]` plus `#search/<encoded>` hash navigat
     const dt = new DataTransfer();
     dt.setData('text/plain', text);
     box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+    await new Promise((r) => setTimeout(r, 120));
     ok = !firstLine || clean(box.textContent).includes(firstLine);
   }
   if (!ok) return 'ERROR: Lexical composer rejected text insertion — click the WhatsApp tab to focus it and retry.';
