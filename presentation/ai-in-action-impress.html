@@ -1,0 +1,4796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in Action: From Prompting to AI Agents — 3D Spatial Deck · 26 August 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-light: #F3EFE7;
+    --bg-stone: #E9E2D6;
+    --card-light: #FAF8F4;
+    --border-light: rgba(20, 21, 23, 0.09);
+    --border-light-strong: rgba(20, 21, 23, 0.16);
+    --ink-light: #141517;
+    --muted-light: #52565E;
+
+    --bg-dark: #0E1011;
+    --card-dark: #16191B;
+    --border-dark: rgba(245, 242, 235, 0.12);
+    --ink-dark: #F5F2EB;
+    --muted-dark: #A3A8AE;
+
+    --emerald-light: #0F8B6D;
+    --emerald-dark: #22C58B;
+    --emerald-tint: rgba(15, 139, 109, 0.09);
+    --emerald-tint-dark: rgba(34, 197, 139, 0.14);
+
+    --terracotta: #D96B27;
+    --terracotta-deep: #C4581B;
+    --terracotta-tint: rgba(217, 107, 39, 0.11);
+
+    --backdrop-light: #EDE7DC;
+    --backdrop-dark: #090B0C;
+    --backdrop-em: #0B6E56;
+    --backdrop-warm: #A84616;
+    --backdrop-overview: #101417;
+
+    --font-serif: 'Instrument Serif', 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--backdrop-light);
+    color: var(--ink-light);
+    transition: background-color 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Dynamic Ambient Viewport Backdrops */
+  body[data-stage-theme="light"] {
+    background-color: var(--backdrop-light);
+    background-image: radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.72) 0%, rgba(226, 218, 204, 0.55) 100%);
+  }
+
+  body[data-stage-theme="dark"] {
+    background-color: var(--backdrop-dark);
+    background-image: radial-gradient(circle at 50% 45%, rgba(21, 35, 31, 0.52) 0%, rgba(7, 9, 10, 0.96) 76%);
+  }
+
+  body[data-stage-theme="break-em"] {
+    background-color: var(--backdrop-em);
+    background-image: radial-gradient(circle at 50% 45%, rgba(20, 148, 117, 0.45) 0%, rgba(8, 86, 66, 0.95) 80%);
+  }
+
+  body[data-stage-theme="break-warm"] {
+    background-color: var(--backdrop-warm);
+    background-image: radial-gradient(circle at 50% 45%, rgba(224, 108, 43, 0.38) 0%, rgba(138, 54, 15, 0.96) 80%);
+  }
+
+  body[data-stage-theme="overview"] {
+    background-color: var(--backdrop-overview);
+    background-image:
+      radial-gradient(circle at 20% 18%, rgba(34, 197, 139, 0.13) 0%, transparent 48%),
+      radial-gradient(circle at 82% 82%, rgba(217, 107, 39, 0.12) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, #151A1E 0%, #0A0D0F 100%);
+  }
+
+  /* =========================================================
+     3D IMPRESS.JS SPATIAL STAGE
+     ========================================================= */
+  #impress {
+    position: absolute;
+    left: 50%;
+    top: 48.5%;
+    transform-origin: top left;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .impress-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: top left;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .step {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: opacity 650ms ease, box-shadow 500ms ease, outline-color 400ms ease;
+  }
+
+  .step.slide {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 46px 72px 80px 72px;
+    border-radius: 12px;
+    opacity: 0.22;
+    cursor: pointer;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+  }
+
+  .step.slide.active {
+    opacity: 1;
+    cursor: default;
+    box-shadow: 0 34px 95px rgba(0, 0, 0, 0.44);
+  }
+
+  .step.slide:not(.active):hover {
+    opacity: 0.56;
+  }
+
+  .step.slide.light      { background: var(--bg-light); color: var(--ink-light); }
+  .step.slide.dark       { background: var(--bg-dark);  color: var(--ink-dark); }
+  .step.slide.break-em   { background: var(--emerald-light); color: #FAF8F4; }
+  .step.slide.break-warm { background: var(--terracotta-deep); color: #FAF8F4; }
+
+  /* Overview Step (invisible camera target) */
+  .step#overview {
+    width: 1280px;
+    height: 720px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Bird's-Eye Overview Mode Enhancements */
+  body.impress-on-overview .step.slide {
+    opacity: 0.94;
+    cursor: pointer;
+    outline: 5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+  }
+
+  body.impress-on-overview .step.slide:hover {
+    opacity: 1;
+    outline: 10px solid var(--emerald-dark);
+    box-shadow: 0 0 0 18px rgba(34, 197, 139, 0.22), 0 48px 140px rgba(0, 0, 0, 0.72);
+  }
+
+  body.impress-on-overview .step.slide * {
+    pointer-events: none;
+  }
+
+  /* Spatial Map Layer (Journey Paths + Tier Headers on 3D Canvas) */
+  .spatial-map-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 15200px;
+    height: 7600px;
+    transform: translate3d(-1200px, -960px, -180px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 650ms ease;
+  }
+
+  body.impress-on-overview .spatial-map-layer {
+    opacity: 0.96;
+  }
+
+  .map-tier-label {
+    font-family: var(--font-mono);
+    font-size: 102px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    fill: rgba(245, 242, 235, 0.84);
+  }
+
+  .map-tier-sub {
+    font-family: var(--font-mono);
+    font-size: 86px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    fill: rgba(34, 197, 139, 0.92);
+  }
+
+  .map-tier-sub.warm {
+    fill: #F39B62;
+  }
+
+  .map-route {
+    fill: none;
+    stroke: rgba(34, 197, 139, 0.52);
+    stroke-width: 18;
+    stroke-dasharray: 44 34;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .map-route.warm {
+    stroke: rgba(243, 155, 98, 0.56);
+  }
+
+  .map-node {
+    fill: #22C58B;
+    opacity: 0.7;
+  }
+
+  /* =========================================================
+     SLIDE DESIGN SYSTEM (PARITY WITH EDITORIAL DECK)
+     ========================================================= */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-scrim-light {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      rgba(243, 239, 231, 0.97) 0%,
+      rgba(243, 239, 231, 0.91) 42%,
+      rgba(243, 239, 231, 0.25) 62%,
+      rgba(243, 239, 231, 0.0) 78%
+    );
+    pointer-events: none;
+  }
+
+  .hero-scrim-dark {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      rgba(14, 16, 17, 0.97) 0%,
+      rgba(14, 16, 17, 0.89) 44%,
+      rgba(14, 16, 17, 0.24) 68%,
+      rgba(14, 16, 17, 0.0) 85%
+    );
+    pointer-events: none;
+  }
+
+  .slide-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .eyebrow-row .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide.light .eyebrow      { color: var(--emerald-light); }
+  .slide.dark  .eyebrow      { color: var(--emerald-dark); }
+  .slide.break-em .eyebrow   { color: rgba(250, 248, 244, 0.86); }
+  .slide.break-warm .eyebrow { color: rgba(250, 248, 244, 0.88); }
+
+  .eyebrow .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  .h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 104px;
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+  }
+
+  .h-chapter {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 72px;
+    line-height: 1.07;
+    letter-spacing: -0.015em;
+    margin-bottom: 20px;
+  }
+
+  .h-chapter.compact {
+    font-size: 62px;
+    line-height: 1.08;
+    margin-bottom: 18px;
+  }
+
+  .h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 54px;
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    margin-bottom: 20px;
+  }
+
+  .h2.compact {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  em.accent      { font-style: italic; color: var(--emerald-light); }
+  em.accent-dark { font-style: italic; color: var(--emerald-dark); }
+  em.accent-warm { font-style: italic; color: var(--terracotta); }
+  em.accent-soft { font-style: italic; color: #F9E6C8; }
+
+  .chapter-num {
+    font-family: var(--font-serif);
+    font-size: 112px;
+    line-height: 0.92;
+    color: var(--emerald-dark);
+    margin-bottom: 18px;
+    letter-spacing: -0.03em;
+  }
+
+  .subtitle {
+    font-size: 19.5px;
+    line-height: 1.48;
+    font-weight: 400;
+  }
+
+  .slide.light .subtitle { color: var(--muted-light); }
+  .slide.dark  .subtitle { color: var(--muted-dark); }
+
+  .hero-col {
+    max-width: 635px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+  }
+
+  .rule-accent {
+    width: 68px;
+    height: 2px;
+    background: var(--emerald-light);
+    margin: 24px 0 18px 0;
+  }
+
+  .slide.dark .rule-accent       { background: var(--emerald-dark); }
+  .slide.break-em .rule-accent   { background: rgba(250, 248, 244, 0.55); }
+  .slide.break-warm .rule-accent { background: rgba(250, 248, 244, 0.55); }
+
+  .meta-line {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+
+  .meta-sub {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+  }
+
+  .slide-footer {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 22px;
+    height: 36px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    padding-top: 11px;
+  }
+
+  .slide.light .slide-footer      { border-top: 1px solid var(--border-light); color: var(--muted-light); }
+  .slide.dark  .slide-footer      { border-top: 1px solid var(--border-dark);  color: var(--muted-dark); }
+  .slide.break-em .slide-footer   { border-top: 1px solid rgba(250, 248, 244, 0.25); color: rgba(250, 248, 244, 0.78); }
+  .slide.break-warm .slide-footer { border-top: 1px solid rgba(250, 248, 244, 0.25); color: rgba(250, 248, 244, 0.80); }
+
+  .slide-footer .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .slide-footer .page-num { font-weight: 600; }
+  .slide.light .slide-footer .page-num      { color: var(--ink-light); }
+  .slide.dark  .slide-footer .page-num      { color: var(--ink-dark); }
+  .slide.break-em .slide-footer .page-num   { color: #FAF8F4; }
+  .slide.break-warm .slide-footer .page-num { color: #FAF8F4; }
+
+  /* Slide 02: Full-Day Roadmap */
+  .roadmap-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    flex: 1;
+  }
+
+  .rm-card {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 22px 22px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .rm-card.highlight {
+    background: #141517;
+    border: 1.5px solid var(--emerald-dark);
+    color: var(--ink-dark);
+  }
+
+  .rm-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .rm-num {
+    font-family: var(--font-serif);
+    font-size: 52px;
+    line-height: 0.9;
+    color: var(--emerald-light);
+  }
+
+  .rm-card.highlight .rm-num { color: var(--emerald-dark); }
+
+  .rm-time {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted-light);
+    background: var(--bg-stone);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  .rm-card.highlight .rm-time {
+    background: var(--emerald-tint-dark);
+    color: #9AF0CD;
+  }
+
+  .rm-title {
+    font-family: var(--font-serif);
+    font-size: 31px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .rm-desc {
+    font-size: 14px;
+    line-height: 1.48;
+    color: var(--muted-light);
+  }
+
+  .rm-card.highlight .rm-desc { color: var(--muted-dark); }
+
+  .rm-tag {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+  }
+
+  .rm-card.highlight .rm-tag {
+    border-top-color: var(--border-dark);
+    color: var(--emerald-dark);
+  }
+
+  .day-strip {
+    background: var(--bg-stone);
+    border-radius: 12px;
+    padding: 13px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-light);
+  }
+
+  .day-strip span strong { color: var(--emerald-light); }
+
+  /* Slide 03: Setup Check + Interactive Checklist */
+  .setup-layout {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 26px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .setup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: space-between;
+  }
+
+  .setup-item {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 15px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .setup-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ink-light);
+    color: #FAF8F4;
+    font-family: var(--font-serif);
+    font-size: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .setup-item-title {
+    font-size: 18.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--ink-light);
+  }
+
+  .setup-item-desc {
+    font-size: 14px;
+    line-height: 1.46;
+    color: var(--muted-light);
+  }
+
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-stone);
+    color: var(--ink-light);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .inline-code.dark {
+    background: rgba(34, 197, 139, 0.16);
+    color: #9AF0CD;
+  }
+
+  .launch-card {
+    background: #141517;
+    color: var(--ink-dark);
+    border-radius: 18px;
+    border: 1.5px solid rgba(34, 197, 139, 0.4);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .launch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .launch-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-dark);
+  }
+
+  .setup-progress-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #D0D4D8;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: all 220ms ease;
+  }
+
+  .setup-progress-pill.done {
+    background: var(--emerald-dark);
+    color: #09130F;
+    border-color: var(--emerald-dark);
+  }
+
+  .launch-title {
+    font-family: var(--font-serif);
+    font-size: 36px;
+    line-height: 1.08;
+    margin-bottom: 16px;
+  }
+
+  .launch-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 16px;
+  }
+
+  .check-row {
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-sans);
+    color: var(--ink-dark);
+    background: #1D2124;
+    border: 1px solid rgba(245, 242, 235, 0.12);
+    border-radius: 11px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14.2px;
+    line-height: 1.42;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 180ms ease, background 180ms ease, transform 140ms ease;
+  }
+
+  .check-row:hover {
+    border-color: rgba(34, 197, 139, 0.55);
+    background: #21272B;
+  }
+
+  .check-row.checked {
+    border-color: rgba(34, 197, 139, 0.65);
+    background: rgba(34, 197, 139, 0.13);
+  }
+
+  .check-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--emerald-tint-dark);
+    color: var(--emerald-dark);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 180ms ease;
+  }
+
+  .check-row.checked .check-icon {
+    background: var(--emerald-dark);
+    color: #0B1410;
+  }
+
+  .launch-footer {
+    background: var(--emerald-tint-dark);
+    border: 1px solid rgba(34, 197, 139, 0.35);
+    border-radius: 11px;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #9AF0CD;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 240ms ease;
+  }
+
+  .launch-footer.all-ready {
+    background: rgba(34, 197, 139, 0.25);
+    border-color: var(--emerald-dark);
+    color: #FFFFFF;
+  }
+
+  .green-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22C58B;
+    box-shadow: 0 0 0 3px rgba(34, 197, 139, 0.22);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Slide 05: Interactive Quick Poll */
+  .poll-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .poll-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+  }
+
+  .poll-card {
+    border-radius: 16px;
+    padding: 28px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 150ms ease, box-shadow 200ms ease;
+  }
+
+  .poll-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(20, 21, 23, 0.14);
+  }
+
+  .poll-card:active {
+    transform: scale(0.985);
+  }
+
+  .poll-card.stone    { background: var(--bg-stone);      color: var(--ink-light); border: 1px solid rgba(20, 21, 23, 0.08); }
+  .poll-card.emerald  { background: var(--emerald-light); color: #FAF8F4; border: none; }
+  .poll-card.obsidian { background: #141517;              color: #F5F2EB; border: none; }
+
+  .poll-top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .poll-hand {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .poll-card.stone .poll-hand    { background: rgba(20, 21, 23, 0.08); color: var(--ink-light); }
+  .poll-card.emerald .poll-hand  { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+  .poll-card.obsidian .poll-hand { background: rgba(217, 107, 39, 0.22); color: #F39B62; }
+
+  .poll-count-badge {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .poll-count-badge.pop {
+    transform: scale(1.16);
+  }
+
+  .poll-card.stone .poll-count-badge    { background: rgba(20, 21, 23, 0.09); color: var(--ink-light); }
+  .poll-card.emerald .poll-count-badge  { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; }
+  .poll-card.obsidian .poll-count-badge { background: rgba(34, 197, 139, 0.20); color: #9AF0CD; }
+
+  .poll-text {
+    font-family: var(--font-serif);
+    font-size: 35px;
+    line-height: 1.16;
+    font-weight: 400;
+  }
+
+  .poll-foot {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.78;
+  }
+
+  .note-strip {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--emerald-light);
+    border-radius: 12px;
+    padding: 14px 22px;
+    font-size: 15.5px;
+    color: var(--ink-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .note-strip-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .mini-action-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light-strong);
+    background: #FFFFFF;
+    color: var(--ink-light);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 160ms ease;
+  }
+
+  .mini-action-btn:hover {
+    background: var(--ink-light);
+    color: #FAF8F4;
+    border-color: var(--ink-light);
+  }
+
+  .mini-action-btn.dark {
+    background: rgba(255, 255, 255, 0.08);
+    color: #E8E5DE;
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .mini-action-btn.dark:hover {
+    background: var(--emerald-dark);
+    color: #0A1410;
+    border-color: var(--emerald-dark);
+  }
+
+  .mini-action-btn.emerald-solid {
+    background: var(--emerald-light);
+    color: #FFFFFF;
+    border-color: var(--emerald-light);
+  }
+
+  .mini-action-btn.emerald-solid:hover {
+    background: #0B7057;
+    border-color: #0B7057;
+  }
+
+  .mini-action-btn.copied {
+    background: var(--emerald-light) !important;
+    color: #FFFFFF !important;
+    border-color: var(--emerald-light) !important;
+  }
+
+  /* Slide 06: Live Build 2-Track Cards (Dark) + Inline Snake Demo */
+  .idea-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .idea-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .idea-card {
+    background: #FAF8F4;
+    color: var(--ink-light);
+    border-radius: 16px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .idea-card.dark-alt {
+    background: #16191B;
+    border: 1px solid rgba(34, 197, 139, 0.28);
+    color: var(--ink-dark);
+  }
+
+  .idea-tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .idea-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+  }
+
+  .idea-card.dark-alt .idea-tag { color: var(--emerald-dark); }
+
+  .idea-title {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    line-height: 1.08;
+    margin-bottom: 12px;
+  }
+
+  .idea-desc {
+    font-size: 16px;
+    line-height: 1.52;
+    color: var(--muted-light);
+  }
+
+  .idea-card.dark-alt .idea-desc { color: var(--muted-dark); }
+
+  .idea-prompt-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .idea-prompt {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--emerald-light);
+    background: var(--emerald-tint);
+    padding: 9px 13px;
+    border-radius: 8px;
+    flex: 1;
+  }
+
+  .idea-card.dark-alt .idea-prompt {
+    background: var(--emerald-tint-dark);
+    color: #9AF0CD;
+  }
+
+  /* Inline Mini-Snake Overlay on Slide 06 */
+  .snake-overlay {
+    position: absolute;
+    inset: 26px 46px 66px 46px;
+    z-index: 25;
+    background: #0B0E10;
+    border: 1.5px solid rgba(34, 197, 139, 0.55);
+    border-radius: 18px;
+    padding: 22px 28px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  }
+
+  .snake-overlay.open {
+    display: flex;
+  }
+
+  .snake-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .snake-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .snake-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    color: #F5F2EB;
+    line-height: 1;
+  }
+
+  .snake-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: #9AF0CD;
+  }
+
+  .snake-stat-pill {
+    background: rgba(34, 197, 139, 0.14);
+    border: 1px solid rgba(34, 197, 139, 0.32);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .snake-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  #snakeCanvas {
+    background: #07120E;
+    border: 2px solid rgba(34, 197, 139, 0.5);
+    border-radius: 12px;
+    box-shadow: inset 0 0 40px rgba(34, 197, 139, 0.12);
+    display: block;
+  }
+
+  .snake-side-panel {
+    width: 310px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: #D5D8DC;
+  }
+
+  .snake-side-card {
+    background: #151A1D;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 15px 17px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .snake-side-card > strong:first-child {
+    color: var(--emerald-dark);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .snake-side-card b {
+    color: #F5F2EB;
+    font-weight: 600;
+  }
+
+  .snake-controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bg-decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Break Slides (07 Tea Break, 12 Prayer & Lunch) + Live Countdown Timer */
+  .break-ring-outer {
+    position: absolute;
+    right: -95px;
+    top: -110px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    border: 1px solid rgba(250, 248, 244, 0.22);
+    background: radial-gradient(circle at 35% 35%, rgba(250, 248, 244, 0.15) 0%, rgba(250, 248, 244, 0.03) 65%, transparent 72%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .break-ring-inner {
+    position: absolute;
+    right: 65px;
+    top: 68px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: rgba(250, 248, 244, 0.14);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .break-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    max-width: 860px;
+  }
+
+  .break-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 112px;
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    margin-bottom: 22px;
+    color: #FAF8F4;
+  }
+
+  .break-pill-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 4px;
+  }
+
+  .break-time-pill {
+    background: #FAF8F4;
+    color: var(--ink-light);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 11px 20px;
+    border-radius: 999px;
+  }
+
+  .break-next {
+    font-size: 19px;
+    color: rgba(250, 248, 244, 0.90);
+  }
+
+  .break-timer-widget {
+    margin-top: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(14, 16, 17, 0.24);
+    border: 1px solid rgba(250, 248, 244, 0.30);
+    backdrop-filter: blur(8px);
+    padding: 11px 18px 11px 22px;
+    border-radius: 999px;
+    align-self: flex-start;
+  }
+
+  .timer-readout {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #FFFFFF;
+    min-width: 92px;
+  }
+
+  .timer-btn {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(250, 248, 244, 0.38);
+    background: rgba(250, 248, 244, 0.14);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+
+  .timer-btn:hover {
+    background: #FAF8F4;
+    color: var(--ink-light);
+  }
+
+  .timer-btn.primary {
+    background: #FAF8F4;
+    color: var(--ink-light);
+    border-color: #FAF8F4;
+  }
+
+  /* Compact Lab Timer on Slide 10 */
+  .lab-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #141517;
+    color: #F5F2EB;
+    padding: 5px 8px 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(20, 21, 23, 0.16);
+    font-family: var(--font-mono);
+  }
+
+  .lab-timer-pill .timer-readout {
+    font-size: 14px;
+    min-width: 52px;
+    color: var(--emerald-dark);
+  }
+
+  .lab-timer-pill .timer-btn {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .lab-timer-pill .timer-btn.primary {
+    background: var(--emerald-dark);
+    color: #08120E;
+    border-color: var(--emerald-dark);
+  }
+
+  /* Slide 09: 3x2 Across Careers */
+  .careers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .career-card {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 15px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .career-card.accent-card {
+    background: #141517;
+    color: var(--ink-dark);
+    border-color: transparent;
+  }
+
+  .career-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+    margin-bottom: 8px;
+  }
+
+  .career-card.accent-card .career-kicker { color: var(--emerald-dark); }
+
+  .career-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .career-desc {
+    font-size: 14.5px;
+    line-height: 1.46;
+    color: var(--muted-light);
+  }
+
+  .career-card.accent-card .career-desc { color: var(--muted-dark); }
+
+  /* Slide 10: Hands-On Lab + Spotlight Focus */
+  .lab-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+  }
+
+  .track-card {
+    border-radius: 16px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: opacity 240ms ease, transform 220ms ease, box-shadow 220ms ease;
+  }
+
+  .track-card.track-a {
+    background: var(--card-light);
+    border: 2px solid var(--emerald-light);
+    color: var(--ink-light);
+  }
+
+  .track-card.track-b {
+    background: #141517;
+    border: 1.5px solid rgba(34, 197, 139, 0.4);
+    color: var(--ink-dark);
+  }
+
+  .tracks-grid.has-focus .track-card.dimmed,
+  .connect-grid.has-focus .connect-card.dimmed {
+    opacity: 0.42;
+    transform: scale(0.985);
+  }
+
+  .tracks-grid.has-focus .track-card.focused,
+  .connect-grid.has-focus .connect-card.focused {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px rgba(15, 139, 109, 0.20);
+  }
+
+  .track-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    align-self: flex-start;
+  }
+
+  .track-a .track-badge { background: var(--emerald-tint); color: var(--emerald-light); }
+  .track-b .track-badge { background: var(--emerald-tint-dark); color: #9AF0CD; }
+
+  .track-title {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    line-height: 1.08;
+    margin-bottom: 10px;
+  }
+
+  .track-desc {
+    font-size: 15px;
+    line-height: 1.48;
+    margin-bottom: 14px;
+  }
+
+  .track-a .track-desc { color: var(--muted-light); }
+  .track-b .track-desc { color: var(--muted-dark); }
+
+  .track-sample {
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 13.5px;
+    line-height: 1.44;
+    font-style: italic;
+  }
+
+  .track-a .track-sample { background: var(--bg-stone); color: var(--ink-light); }
+  .track-b .track-sample { background: #1E2225; color: #D8DBD8; border: 1px solid rgba(255,255,255,0.08); }
+
+  .prompt-strip-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .ps4-item {
+    background: var(--bg-stone);
+    border-radius: 11px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ps4-step {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+  }
+
+  .ps4-label {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+
+  /* Slide 11: Polish Steps + Volunteer Showcase */
+  .polish-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .polish-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+  }
+
+  .polish-card {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 26px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .polish-num {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    line-height: 0.9;
+    color: var(--emerald-light);
+    margin-bottom: 14px;
+  }
+
+  .polish-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--ink-light);
+  }
+
+  .polish-desc {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--muted-light);
+  }
+
+  .polish-tip {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-light);
+  }
+
+  .showcase-bar {
+    background: #141517;
+    color: var(--ink-dark);
+    border-radius: 14px;
+    border-left: 5px solid var(--terracotta);
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .showcase-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #F39B62;
+    margin-bottom: 4px;
+  }
+
+  .showcase-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    line-height: 1.1;
+  }
+
+  .showcase-sub {
+    font-size: 14.5px;
+    color: var(--muted-dark);
+    max-width: 440px;
+    text-align: right;
+  }
+
+  /* Slide 14: Why Skills Matter */
+  .bn-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bn-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+  }
+
+  .bn-panel {
+    border-radius: 18px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bn-panel.old {
+    background: #141517;
+    color: var(--ink-dark);
+  }
+
+  .bn-panel.new {
+    background: var(--card-light);
+    color: var(--ink-light);
+    border: 2px solid var(--emerald-light);
+  }
+
+  .bn-kicker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .bn-panel.old .bn-kicker { color: #F39B62; }
+  .bn-panel.new .bn-kicker { color: var(--emerald-light); }
+
+  .bn-big {
+    font-family: var(--font-serif);
+    font-size: 52px;
+    line-height: 0.98;
+    margin-bottom: 6px;
+  }
+
+  .bn-panel.old .bn-big { color: #F39B62; }
+  .bn-panel.new .bn-big { color: var(--emerald-light); }
+
+  .bn-unit-lg {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .bn-panel.old .bn-unit-lg { color: var(--muted-dark); }
+  .bn-panel.new .bn-unit-lg { color: var(--muted-light); }
+
+  .bn-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 15.5px;
+    line-height: 1.42;
+  }
+
+  .bn-panel.old .bn-bullets { color: #D2D5D9; }
+  .bn-panel.new .bn-bullets { color: var(--ink-light); }
+
+  .bn-bullets li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .bn-mark-bad { color: #F39B62; font-family: var(--font-mono); font-weight: 700; }
+  .bn-mark-ok  { color: var(--emerald-light); font-family: var(--font-mono); font-weight: 700; }
+
+  .skill-callout {
+    background: var(--bg-stone);
+    border-left: 4px solid var(--emerald-light);
+    border-radius: 12px;
+    padding: 15px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .skill-callout-text {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-light);
+  }
+
+  .skill-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+    background: var(--card-light);
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Slide 16: 2-Minute Connect Setup + Copy + Spotlight */
+  .connect-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .connect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .connect-card {
+    border-radius: 16px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: opacity 240ms ease, transform 220ms ease, box-shadow 220ms ease;
+  }
+
+  .connect-card.path-a {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-top: 5px solid var(--emerald-light);
+    color: var(--ink-light);
+  }
+
+  .connect-card.path-b {
+    background: #141517;
+    border: 1px solid rgba(245, 242, 235, 0.12);
+    border-top: 5px solid var(--emerald-dark);
+    color: var(--ink-dark);
+  }
+
+  .connect-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    align-self: flex-start;
+  }
+
+  .path-a .connect-kicker { background: var(--emerald-tint); color: var(--emerald-light); }
+  .path-b .connect-kicker { background: var(--emerald-tint-dark); color: #9AF0CD; }
+
+  .connect-title {
+    font-family: var(--font-serif);
+    font-size: 29px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .connect-tagline {
+    font-size: 13.8px;
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  .path-a .connect-tagline { color: var(--muted-light); }
+  .path-b .connect-tagline { color: var(--muted-dark); }
+
+  .connect-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .connect-step {
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13.6px;
+    line-height: 1.44;
+  }
+
+  .path-a .connect-step {
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    color: var(--ink-light);
+  }
+
+  .path-b .connect-step {
+    background: #1D2124;
+    border: 1px solid rgba(245, 242, 235, 0.10);
+    color: #E8E5DE;
+  }
+
+  .c-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .path-a .c-step-num { background: var(--emerald-light); color: #FAF8F4; }
+  .path-b .c-step-num { background: var(--emerald-tint-dark); color: var(--emerald-dark); }
+
+  .badge-green-inline { color: var(--emerald-dark); font-weight: 600; }
+
+  .inline-copy-btn {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    margin-left: 5px;
+    border-radius: 6px;
+    border: 1px solid rgba(15, 139, 109, 0.35);
+    background: var(--emerald-tint);
+    color: var(--emerald-light);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 150ms ease;
+  }
+
+  .inline-copy-btn:hover,
+  .inline-copy-btn.copied {
+    background: var(--emerald-light);
+    color: #FFFFFF;
+    border-color: var(--emerald-light);
+  }
+
+  /* Slide 17: Live Gmail Demo */
+  .gmail-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .arch-compact {
+    display: grid;
+    grid-template-columns: 1fr 52px 1.08fr 52px 1fr;
+    align-items: center;
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 15px;
+    padding: 14px 22px;
+  }
+
+  .arch-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .arch-item.center {
+    background: #141517;
+    color: var(--ink-dark);
+    padding: 12px 16px;
+    border-radius: 11px;
+    border: 1.5px solid var(--emerald-dark);
+  }
+
+  .arch-kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+    font-weight: 600;
+  }
+
+  .arch-item.center .arch-kicker { color: var(--emerald-dark); }
+
+  .arch-name {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .arch-note {
+    font-size: 13px;
+    color: var(--muted-light);
+  }
+
+  .arch-item.center .arch-note { color: var(--muted-dark); }
+
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--emerald-light);
+  }
+
+  .gmail-prompts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+  }
+
+  .gmail-card {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .gmail-card.dark-card {
+    background: #141517;
+    color: var(--ink-dark);
+    border-color: transparent;
+  }
+
+  .prompt-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .prompt-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+  }
+
+  .gmail-card.dark-card .prompt-label { color: var(--emerald-dark); }
+
+  .gmail-quote {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    line-height: 1.18;
+  }
+
+  .gmail-sub {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted-light);
+  }
+
+  .gmail-card.dark-card .gmail-sub { color: var(--muted-dark); }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .mini-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--emerald-tint);
+    color: var(--emerald-light);
+  }
+
+  .gmail-card.dark-card .mini-pill {
+    background: var(--emerald-tint-dark);
+    color: #9AF0CD;
+    border: 1px solid rgba(34, 197, 139, 0.3);
+  }
+
+  /* Slide 18: Interactive Safety Modes + Live Side Panel Approval Card */
+  .approval-layout {
+    display: grid;
+    grid-template-columns: 0.90fr 1.10fr;
+    gap: 32px;
+    flex: 1;
+    align-items: center;
+  }
+
+  .modes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .mode-card {
+    background: var(--card-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px 20px;
+    text-align: left;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+
+  .mode-card:hover {
+    border-color: rgba(15, 139, 109, 0.45);
+  }
+
+  .mode-card.rec {
+    background: #FFFFFF;
+    border: 2px solid var(--emerald-light);
+    box-shadow: 0 10px 26px rgba(15, 139, 109, 0.11);
+  }
+
+  .mode-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .mode-name {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+
+  .mode-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .mode-badge.em { background: var(--emerald-tint); color: var(--emerald-light); }
+  .mode-badge.st { background: var(--bg-stone); color: var(--ink-light); }
+  .mode-badge.tc { background: var(--terracotta-tint); color: var(--terracotta); }
+
+  .mode-desc {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted-light);
+  }
+
+  .sidepanel-shell {
+    background: #FFFFFF;
+    border: 1px solid rgba(20, 21, 23, 0.14);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(20, 21, 23, 0.10);
+    overflow: hidden;
+  }
+
+  .sidepanel-topbar {
+    background: #F7F6F2;
+    border-bottom: 1px solid rgba(20, 21, 23, 0.08);
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sp-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+
+  .sp-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--emerald-light);
+    color: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--emerald-light);
+    font-weight: 600;
+  }
+
+  .sidepanel-body {
+    padding: 20px;
+    background: #FCFBF9;
+  }
+
+  .approval-card-ui {
+    background: #FFFFFF;
+    border: 1.5px solid #E59A54;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(217, 107, 39, 0.08);
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  .approval-card-ui.state-sent {
+    border-color: var(--emerald-light);
+    box-shadow: 0 8px 24px rgba(15, 139, 109, 0.14);
+  }
+
+  .approval-card-ui.state-draft {
+    border-color: #6B7280;
+    box-shadow: 0 6px 18px rgba(20, 21, 23, 0.08);
+  }
+
+  .approval-card-ui.state-cancel {
+    border-color: #C4581B;
+    box-shadow: 0 6px 18px rgba(196, 88, 27, 0.10);
+  }
+
+  .ac-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .ac-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFF3E8;
+    color: #B95015;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: all 200ms ease;
+  }
+
+  .ac-badge.sent {
+    background: var(--emerald-tint);
+    color: var(--emerald-light);
+  }
+
+  .ac-badge.draft {
+    background: var(--bg-stone);
+    color: var(--ink-light);
+  }
+
+  .ac-badge.cancel {
+    background: #FDECE4;
+    color: #A84616;
+  }
+
+  .amber-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .ac-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted-light);
+  }
+
+  .ac-meta {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    row-gap: 6px;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(20, 21, 23, 0.08);
+  }
+
+  .ac-meta .k { color: var(--muted-light); font-weight: 500; }
+  .ac-meta .v { color: var(--ink-light); font-weight: 600; }
+
+  .ac-preview {
+    background: #F6F4EF;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 13.5px;
+    line-height: 1.52;
+    color: #2A2D32;
+    margin-bottom: 16px;
+  }
+
+  .ac-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ac-actions.hidden { display: none; }
+
+  .btn-ui {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 9px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease, filter 150ms ease;
+  }
+
+  .btn-ui:hover { filter: brightness(0.95); }
+  .btn-ui:active { transform: scale(0.97); }
+
+  .btn-ui.send   { background: var(--emerald-light); color: #FFFFFF; flex: 1.2; }
+  .btn-ui.draft  { background: #FFFFFF; color: var(--ink-light); border: 1px solid rgba(20, 21, 23, 0.18); flex: 1; }
+  .btn-ui.cancel { background: #F1EFEA; color: var(--muted-light); padding: 10px 14px; }
+
+  .ac-result-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    animation: popIn 220ms ease;
+  }
+
+  .ac-result-banner.visible { display: flex; }
+  .ac-result-banner .mini-action-btn { white-space: nowrap; flex-shrink: 0; }
+  .ac-result-banner.sent   { background: var(--emerald-tint); color: #0B6E56; border: 1px solid rgba(15, 139, 109, 0.35); }
+  .ac-result-banner.draft  { background: var(--bg-stone); color: var(--ink-light); border: 1px solid rgba(20, 21, 23, 0.16); }
+  .ac-result-banner.cancel { background: #FDECE4; color: #9C3E12; border: 1px solid rgba(196, 88, 27, 0.3); }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Slide 20: WhatsApp + Cross-App Magic */
+  .s19-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .s19-prompts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .s19-card {
+    background: #FAF8F4;
+    color: var(--ink-light);
+    border-radius: 15px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .s19-card.magic {
+    border-left: 6px solid var(--emerald-dark);
+  }
+
+  .s19-quote {
+    font-family: var(--font-serif);
+    font-size: 29px;
+    line-height: 1.16;
+    color: var(--ink-light);
+  }
+
+  .s19-sub {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted-light);
+  }
+
+  .flow-3 {
+    display: grid;
+    grid-template-columns: 1fr 36px 1fr 36px 1fr;
+    align-items: stretch;
+  }
+
+  .flow-box {
+    background: var(--card-dark);
+    border: 1px solid var(--border-dark);
+    border-radius: 13px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .flow-box.final {
+    border-color: rgba(217, 107, 39, 0.55);
+    background: rgba(217, 107, 39, 0.11);
+  }
+
+  .flow-step-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--emerald-dark);
+    text-transform: uppercase;
+  }
+
+  .flow-box.final .flow-step-num { color: #F39B62; }
+
+  .flow-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink-dark);
+  }
+
+  .flow-desc {
+    font-size: 12.8px;
+    line-height: 1.38;
+    color: var(--muted-dark);
+  }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--emerald-dark);
+  }
+
+  .skills-note-dark {
+    background: var(--emerald-tint-dark);
+    border: 1px solid rgba(34, 197, 139, 0.38);
+    border-radius: 11px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    color: #EAF7F1;
+  }
+
+  .skills-note-dark code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: rgba(14, 16, 17, 0.55);
+    color: #9AF0CD;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  .skills-note-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9AF0CD;
+    white-space: nowrap;
+  }
+
+  /* Slide 22: Capability Pills + 4 Safety Rules */
+  .s21-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cap-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .cap-pill {
+    background: var(--bg-stone);
+    border: 1px solid rgba(20, 21, 23, 0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.8px;
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+
+  .cap-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--emerald-light);
+    color: #FAF8F4;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 15px;
+    flex: 1;
+  }
+
+  .rule-card {
+    border-radius: 15px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .rule-card.ivory       { background: var(--card-light); border: 1px solid var(--border-light); color: var(--ink-light); }
+  .rule-card.dark-accent { background: #141517;           color: var(--ink-dark); }
+
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--emerald-light);
+    margin-bottom: 5px;
+  }
+
+  .rule-card.dark-accent .rule-num { color: var(--emerald-dark); }
+
+  .rule-title {
+    font-family: var(--font-serif);
+    font-size: 29px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .rule-desc {
+    font-size: 14px;
+    line-height: 1.44;
+    color: var(--muted-light);
+  }
+
+  .rule-card.dark-accent .rule-desc { color: var(--muted-dark); }
+
+  /* Slide 23: Closing + Editable Pledge Blanks */
+  .closing-disc {
+    position: absolute;
+    right: -80px;
+    top: -90px;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(34, 197, 139, 0.24) 0%, rgba(15, 139, 109, 0.14) 55%, rgba(15, 139, 109, 0) 72%);
+    border: 1px solid rgba(34, 197, 139, 0.18);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .closing-disc-inner {
+    position: absolute;
+    right: 68px;
+    top: 58px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: #0F8B6D;
+    opacity: 0.9;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .closing-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    max-width: 1020px;
+  }
+
+  .pledge-card {
+    background: #FAF8F4;
+    color: var(--ink-light);
+    border-radius: 18px;
+    padding: 30px 34px;
+    margin-top: 6px;
+    margin-bottom: 28px;
+  }
+
+  .pledge-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .pledge-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+  }
+
+  .pledge-hint {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted-light);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pledge-line {
+    font-family: var(--font-serif);
+    font-size: 38px;
+    line-height: 1.38;
+    color: var(--ink-light);
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 155px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--emerald-light);
+    background: var(--emerald-tint);
+    border-bottom: 2px solid var(--emerald-light);
+    padding: 2px 14px 3px 14px;
+    border-radius: 6px 6px 0 0;
+    vertical-align: baseline;
+    margin: 0 4px;
+    cursor: text;
+    outline: none;
+    transition: background 160ms ease, box-shadow 160ms ease;
+  }
+
+  .blank:hover {
+    background: rgba(15, 139, 109, 0.15);
+  }
+
+  .blank:focus {
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(15, 139, 109, 0.28);
+    color: var(--ink-light);
+  }
+
+  .closing-attrib-main {
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--ink-dark);
+    margin-bottom: 6px;
+  }
+
+  .closing-attrib-sub {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-dark);
+  }
+
+  .closing-attrib-sub .sep { color: var(--emerald-dark); margin: 0 8px; }
+
+  /* =========================================================
+     FLOATING TRANSLUCENT BOTTOM HUD + PROGRESS LINE + NOTES
+     ========================================================= */
+  .progress-rail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(128, 128, 128, 0.16);
+    z-index: 45;
+    pointer-events: none;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 4.35%;
+    background: linear-gradient(90deg, var(--emerald-light), var(--emerald-dark));
+    transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hud-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(18, 21, 24, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: #E7E5E0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+  }
+
+  .hud-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #F5F2EB;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hud-btn.active-toggle {
+    background: var(--emerald-dark);
+    color: #08120E;
+    border-color: var(--emerald-dark);
+    font-weight: 600;
+  }
+
+  .hud-counter {
+    min-width: 72px;
+    text-align: center;
+    color: #B4B9BF;
+    font-weight: 500;
+  }
+
+  .overview-banner {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 42;
+    background: rgba(16, 20, 23, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(34, 197, 139, 0.42);
+    color: #F5F2EB;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 380ms ease, transform 380ms ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  body.impress-on-overview .overview-banner {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .notes-drawer {
+    position: fixed;
+    right: 20px;
+    bottom: 66px;
+    width: 430px;
+    max-height: 270px;
+    overflow-y: auto;
+    background: rgba(16, 19, 21, 0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(34, 197, 139, 0.38);
+    border-radius: 14px;
+    padding: 18px 20px;
+    color: #E8E5DE;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+  }
+
+  .notes-drawer.open { display: block; }
+
+  .notes-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-dark);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .notes-body {
+    font-size: 14px;
+    line-height: 1.56;
+    color: #D5D7DA;
+  }
+</style>
+</head>
+<body data-stage-theme="light">
+
+<div class="overview-banner" id="overviewBanner">
+  <span class="green-dot"></span>
+  <span>3D Workshop Map · 23 Slides · Click any slide to fly in (or press O)</span>
+</div>
+
+<div id="impress"
+     data-transition-duration="950"
+     data-width="1280"
+     data-height="720"
+     data-max-scale="2.2"
+     data-min-scale="0"
+     data-perspective="1200">
+
+  <!-- 3D SPATIAL JOURNEY MAP LAYER (Sits behind all 23 steps in world coordinates) -->
+  <div class="spatial-map-layer" aria-hidden="true">
+    <svg viewBox="0 0 15200 7600" width="15200" height="7600" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tier Labels (World X = svgX - 1200, World Y = svgY - 960) -->
+      <text class="map-tier-label" x="340" y="270">01 · MORNING KICKOFF &amp; CREATIVE BUILD</text>
+      <text class="map-tier-sub" x="11480" y="270">09:00 – 11:10</text>
+
+      <text class="map-tier-label" x="2320" y="2260">02 · EVERYDAY WORK LAB &amp; MIDDAY BREAK</text>
+      <text class="map-tier-sub warm" x="10280" y="2260">11:10 – 14:15</text>
+
+      <text class="map-tier-label" x="1520" y="4070">03 · CONNECTED AI &amp; GMAIL AUTOMATION</text>
+      <text class="map-tier-sub" x="10900" y="4070">14:15 – 15:05</text>
+
+      <text class="map-tier-label" x="2220" y="5870">04 · WHATSAPP, AI AGENTS &amp; CLOSING</text>
+      <text class="map-tier-sub" x="10500" y="5870">15:05 – 16:30</text>
+
+      <!-- Journey Route Tier 1 -->
+      <path class="map-route" d="M 1200 960 L 3300 960 L 5150 960 L 7050 1040 L 8950 1120 L 10850 1200 L 12900 1000" />
+      <!-- Sweep Tier 1 -> Tier 2 -->
+      <path class="map-route" d="M 12900 1000 C 13500 1900, 1200 1900, 2950 2810" />
+      <!-- Journey Route Tier 2 -->
+      <path class="map-route warm" d="M 2950 2810 L 4950 2810 L 6950 2810 L 8950 2810 L 11050 2810" />
+      <!-- Sweep Tier 2 -> Tier 3 -->
+      <path class="map-route warm" d="M 11050 2810 C 11700 3700, 950 3700, 2150 4610" />
+      <!-- Journey Route Tier 3 -->
+      <path class="map-route" d="M 2150 4610 L 4100 4610 L 6050 4610 L 8000 4610 L 9950 4610 L 11900 4610" />
+      <!-- Sweep Tier 3 -> Tier 4 -->
+      <path class="map-route" d="M 11900 4610 C 12500 5500, 1250 5500, 2850 6410" />
+      <!-- Journey Route Tier 4 -->
+      <path class="map-route" d="M 2850 6410 L 4800 6410 L 6750 6410 L 8700 6410 L 11050 6410" />
+
+      <!-- Waypoint Dots -->
+      <circle class="map-node" cx="1200" cy="960" r="44"/>
+      <circle class="map-node" cx="12900" cy="1000" r="44"/>
+      <circle class="map-node" cx="11050" cy="2810" r="44"/>
+      <circle class="map-node" cx="11900" cy="4610" r="44"/>
+      <circle class="map-node" cx="11050" cy="6410" r="56"/>
+    </svg>
+  </div>
+
+  <!-- =========================================================
+       TIER 1: MORNING KICKOFF & CREATIVE BUILD (09:00 – 11:10)
+       ========================================================= -->
+
+  <!-- SLIDE 01: TITLE -->
+  <section id="title" class="step slide light"
+           data-x="0" data-y="0" data-z="400" data-scale="1.35" data-theme="light"
+           data-notes="Welcome to AI in Action: From Prompting to AI Agents! Today is a full-day, completely hands-on workshop (09:00–16:30) led by Ishmum Jawad Khan and Alamin Mahmud. We open at 9:00 AM with the big picture and workspace setup, then spend the entire day building real things together on our laptops — zero coding required.">
+    <img class="hero-bg" src="assets/hero-title-full.jpg" alt="">
+    <div class="hero-scrim-light"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="eyebrow"><span class="dot"></span>Full-Day Workshop · 26 August 2026</div>
+        <h1 class="h1">AI in <em class="accent">action.</em></h1>
+        <p class="subtitle" style="max-width: 520px;">From Prompting to AI Agents — build a nostalgic game, a real work tool, and connected AI assistants safely on your own laptop.</p>
+        <div class="rule-accent"></div>
+        <div class="meta-line">Ishmum Jawad Khan &amp; Alamin Mahmud</div>
+        <div class="meta-sub">26 August 2026 · 09:00 – 16:30</div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>From Prompting to AI Agents</span><span class="page-num">01 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 02: FULL-DAY ROADMAP -->
+  <section id="roadmap" class="step slide light"
+           data-x="2100" data-y="0" data-z="0" data-scale="1" data-theme="light"
+           data-notes="Set the north star from minute one: the single biggest thing everyone leaves with at 16:30 is the confidence that anything they do on their computer can be automated through AI. These four builds prove it step by step.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>09:00 – 16:30 · Full-Day Roadmap</div>
+      <h2 class="h2 compact">Anything on your computer <em class="accent">can be automated</em></h2>
+      <div class="roadmap-wrap">
+        <div class="roadmap-grid">
+          <div class="rm-card">
+            <div>
+              <div class="rm-top">
+                <span class="rm-num">01</span>
+                <span class="rm-time">09:00</span>
+              </div>
+              <div class="rm-title">Your AI Workspace</div>
+              <p class="rm-desc">Antigravity configured on your laptop beside Chrome, ready to turn plain English into real files and tools.</p>
+            </div>
+            <div class="rm-tag">Opening &amp; Setup</div>
+          </div>
+
+          <div class="rm-card">
+            <div>
+              <div class="rm-top">
+                <span class="rm-num">02</span>
+                <span class="rm-time">10:05</span>
+              </div>
+              <div class="rm-title">A Childhood Memory</div>
+              <p class="rm-desc">A playable nostalgic mini-game or interactive keepsake website built live from your own memories.</p>
+            </div>
+            <div class="rm-tag">Live Creative Build</div>
+          </div>
+
+          <div class="rm-card">
+            <div>
+              <div class="rm-top">
+                <span class="rm-num">03</span>
+                <span class="rm-time">11:10</span>
+              </div>
+              <div class="rm-title">A Real Work Tool</div>
+              <p class="rm-desc">Your choice of a polished PowerPoint work deck or a working, interactive tax calculator for your job.</p>
+            </div>
+            <div class="rm-tag">Hands-On Work Lab</div>
+          </div>
+
+          <div class="rm-card highlight">
+            <div>
+              <div class="rm-top">
+                <span class="rm-num">04</span>
+                <span class="rm-time">14:15</span>
+              </div>
+              <div class="rm-title">Connected AI</div>
+              <p class="rm-desc">Safe Gmail &amp; WhatsApp automation with human approval — plus extendable browser skills for any site.</p>
+            </div>
+            <div class="rm-tag">MCP &amp; /browser Skills</div>
+          </div>
+        </div>
+
+        <div class="day-strip">
+          <span><strong>09:00</strong> Welcome &amp; Setup</span>
+          <span><strong>11:00</strong> Tea Break</span>
+          <span><strong>13:10</strong> Prayer Break &amp; Lunch</span>
+          <span><strong>16:15</strong> Closing &amp; Afternoon Snacks</span>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>Full-Day Roadmap</span><span class="page-num">02 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 03: SETUP CHECK (INTERACTIVE CHECKLIST) -->
+  <section id="setup" class="step slide light"
+           data-x="3950" data-y="0" data-z="-240" data-rotate-y="-6" data-scale="1" data-theme="light"
+           data-notes="09:00–10:05: Kick off the day with a warm welcome, frame the goal (anything on your computer can be automated through AI), then walk the room to make sure everyone has Antigravity installed and signed in with their free Google account, the workshop skill dropped into their skills folder, Chrome open to Gmail and WhatsApp Web, and one quick test prompt running.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>09:00 – 10:05 · Opening &amp; Setup Check</div>
+      <h2 class="h2">Setting up our <em class="accent">AI workspace</em></h2>
+      <div class="setup-layout">
+        <div class="setup-list">
+          <div class="setup-item">
+            <div class="setup-num">1</div>
+            <div>
+              <div class="setup-item-title">Install Antigravity</div>
+              <p class="setup-item-desc">Download &amp; open Antigravity, sign in with your free Google account, and open a fresh workshop folder (<code class="inline-code">File → Open Folder</code>).</p>
+            </div>
+          </div>
+
+          <div class="setup-item">
+            <div class="setup-num">2</div>
+            <div>
+              <div class="setup-item-title">Add the Workshop Skill</div>
+              <p class="setup-item-desc">Drop <code class="inline-code">gmail-whatsapp-browser/SKILL.md</code> into <code class="inline-code">.agents/skills/</code> (or <code class="inline-code">~/.gemini/config/skills/</code>) so Antigravity already knows the smart playbooks.</p>
+            </div>
+          </div>
+
+          <div class="setup-item">
+            <div class="setup-num">3</div>
+            <div>
+              <div class="setup-item-title">Keep Chrome Ready</div>
+              <p class="setup-item-desc">Open <code class="inline-code">mail.google.com</code> and <code class="inline-code">web.whatsapp.com</code> signed in normally (ready for the afternoon sessions).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="launch-card">
+          <div>
+            <div class="launch-head">
+              <div class="launch-kicker">Do This Now · Click To Check</div>
+              <span class="setup-progress-pill" id="setupProgressPill">0 / 3 Ready</span>
+            </div>
+            <div class="launch-title">Ready to build?</div>
+            <div class="launch-checks" id="setupChecklist">
+              <button type="button" class="check-row" data-check-idx="1" role="checkbox" aria-checked="false">
+                <span class="check-icon">1</span>
+                <span>Open Antigravity &amp; sign in with your free account</span>
+              </button>
+              <button type="button" class="check-row" data-check-idx="2" role="checkbox" aria-checked="false">
+                <span class="check-icon">2</span>
+                <span>Open an empty workshop folder &amp; drop in the skill file</span>
+              </button>
+              <button type="button" class="check-row" data-check-idx="3" role="checkbox" aria-checked="false">
+                <span class="check-icon">3</span>
+                <span>Send one test prompt: <em>“Help me plan a 3-day trip to Cox’s Bazar”</em></span>
+              </button>
+            </div>
+          </div>
+          <div class="launch-footer" id="setupFooterStatus">
+            <span class="green-dot"></span>
+            <span id="setupFooterText">Check all three — then give us a thumbs-up!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>Workspace Setup</span><span class="page-num">03 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 04: CHAPTER 01 -->
+  <section id="ch1" class="step slide dark"
+           data-x="5850" data-y="80" data-z="0" data-rotate-z="-2.5" data-scale="1" data-theme="dark"
+           data-notes="Chapter 01 (10:05–11:00): Most people only treat AI like a smarter search bar. In this first morning block, we break that habit immediately by building something joyful and nostalgic from scratch.">
+    <img class="hero-bg" src="assets/hero-morning-nostalgia.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">01</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 01 · 10:05 – 11:00</div>
+        <h2 class="h-chapter compact">Beyond asking questions. Bring your <em class="accent-dark">childhood memories</em> to life.</h2>
+        <p class="subtitle" style="max-width: 510px;">Watch plain English turn into a playable game or interactive keepsake website in minutes.</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>01 · Childhood Memories</span><span class="page-num">04 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 05: QUICK POLL (INTERACTIVE LIVE TALLY) -->
+  <section id="poll" class="step slide light"
+           data-x="7750" data-y="160" data-z="-200" data-rotate-y="5" data-rotate-z="-2.5" data-scale="1" data-theme="light"
+           data-notes="10:05–10:15: Get hands in the air! Click each poll card to tally hands live on stage, and notice how almost everyone raises their hand on #1 and #2 — then promise that in 10 minutes they'll watch #3 happen right in front of them.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>10:05 – 10:15 · Interactive Quick Poll</div>
+      <h2 class="h2">Raise your hand if you…</h2>
+      <div class="poll-wrap">
+        <div class="poll-grid" id="pollGrid">
+          <button type="button" class="poll-card stone" data-poll-id="1">
+            <div>
+              <div class="poll-top-bar">
+                <div class="poll-hand">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                </div>
+                <span class="poll-count-badge" data-poll-count="1">0 hands</span>
+              </div>
+              <div class="poll-text">only ever asked AI for text, answers, or summaries</div>
+            </div>
+            <div class="poll-foot"><span>Poll 01 · Prompting</span><span>+1 click</span></div>
+          </button>
+
+          <button type="button" class="poll-card emerald" data-poll-id="2">
+            <div>
+              <div class="poll-top-bar">
+                <div class="poll-hand">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                </div>
+                <span class="poll-count-badge" data-poll-count="2">0 hands</span>
+              </div>
+              <div class="poll-text">had an app or site idea without knowing how to code</div>
+            </div>
+            <div class="poll-foot"><span>Poll 02 · Building</span><span>+1 click</span></div>
+          </button>
+
+          <button type="button" class="poll-card obsidian" data-poll-id="3">
+            <div>
+              <div class="poll-top-bar">
+                <div class="poll-hand">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                </div>
+                <span class="poll-count-badge" data-poll-count="3">0 hands</span>
+              </div>
+              <div class="poll-text">want to see a working game built live in 10 minutes</div>
+            </div>
+            <div class="poll-foot"><span>Poll 03 · Live Demo</span><span>+1 click</span></div>
+          </button>
+        </div>
+
+        <div class="note-strip">
+          <span><strong>The shift today:</strong> Instead of copy-pasting paragraphs, you describe what you want — and Antigravity builds the real thing.</span>
+          <div class="note-strip-actions">
+            <button type="button" class="mini-action-btn" id="pollResetBtn">Reset</button>
+            <span class="skill-badge">Zero Code Needed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>01 · Quick Poll</span><span class="page-num">05 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 06: LIVE BUILD (COPY PROMPTS + PLAYABLE MINI-SNAKE DEMO) -->
+  <section id="live-build" class="step slide dark"
+           data-x="9650" data-y="240" data-z="0" data-rotate-z="-2.5" data-scale="1" data-theme="dark"
+           data-notes="10:15–11:00: Demo a relatable UI build live (like Google, Amazon, or Yahoo) alongside a 90s arcade game so everyone immediately relates. Click Play Mini-Snake Demo right on Track 01 to show a playable canvas arcade game built in seconds!">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>10:15 – 11:00 · Live Build — Games &amp; Famous Websites</div>
+      <h2 class="h2">Pick a <em class="accent-dark">game</em> or a <em class="accent-dark">famous site.</em> We’ll build it live.</h2>
+      <div class="idea-wrap">
+        <div class="idea-grid">
+          <div class="idea-card">
+            <div>
+              <div class="idea-tag-row">
+                <div class="idea-tag">Track 01 · Nostalgic Arcade</div>
+                <button type="button" class="mini-action-btn emerald-solid" id="openSnakeBtn">▶ Play Mini-Snake Demo</button>
+              </div>
+              <div class="idea-title">90s Arcade Mini-Game</div>
+              <p class="idea-desc">Classic Snake, Brick Breaker, or Space Defender with crisp pixel art, sound effects, and a live high-score board — built and played right in your browser.</p>
+            </div>
+            <div class="idea-prompt-row">
+              <span class="idea-prompt">“Build a 90s handheld Snake game with keyboard controls.”</span>
+              <button type="button" class="mini-action-btn copy-prompt-btn" data-copy="Build a 90s handheld Snake game with keyboard controls.">Copy</button>
+            </div>
+          </div>
+
+          <div class="idea-card dark-alt">
+            <div>
+              <div class="idea-tag-row">
+                <div class="idea-tag">Track 02 · Familiar Website UI</div>
+              </div>
+              <div class="idea-title">Recreate a Famous Website</div>
+              <p class="idea-desc">Google, Amazon, Yahoo, or any site everyone already knows — rebuild its real layout live in minutes so anyone can see how everyday web apps work.</p>
+            </div>
+            <div class="idea-prompt-row">
+              <span class="idea-prompt">“Build an Amazon-style store UI with search &amp; live cart.”</span>
+              <button type="button" class="mini-action-btn dark copy-prompt-btn" data-copy="Build an Amazon-style store UI with search &amp; live cart.">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="skills-note-dark">
+          <span><strong>Some build games · some build sites</strong> — splitting creative tracks lets everyone keep building comfortably inside free tiers.</span>
+          <span class="skills-note-tag">Free-Tier Friendly</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Playable Canvas Mini-Snake Overlay -->
+    <div class="snake-overlay" id="snakeOverlay" role="dialog" aria-label="Playable 90s Mini-Snake Demo">
+      <div class="snake-topbar">
+        <div class="snake-brand">
+          <span class="green-dot"></span>
+          <span class="snake-title">90s Handheld Snake · Live Demo</span>
+        </div>
+        <div class="snake-stats">
+          <span class="snake-stat-pill">Score: <strong id="snakeScore">0</strong></span>
+          <span class="snake-stat-pill">Best: <strong id="snakeBest">0</strong></span>
+          <button type="button" class="mini-action-btn dark" id="closeSnakeBtn">✕ Close (Esc)</button>
+        </div>
+      </div>
+      <div class="snake-stage-body">
+        <canvas id="snakeCanvas" width="440" height="440"></canvas>
+        <div class="snake-side-panel">
+          <div class="snake-side-card">
+            <strong>Built in 60 seconds with plain English</strong>
+            Use <b>Arrow Keys</b> or <b>W A S D</b> to steer the snake and collect glowing apples. Press <b>Space</b> to pause or restart.
+          </div>
+          <div class="snake-side-card" id="snakeStatusText">
+            <strong>Status</strong>
+            Live &amp; playing — try grabbing the glowing fruit!
+          </div>
+          <div class="snake-controls-row">
+            <button type="button" class="mini-action-btn emerald-solid" id="snakeRestartBtn">↺ Restart Game</button>
+            <button type="button" class="mini-action-btn dark" id="snakePauseBtn">⏸ Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>01 · Live Build</span><span class="page-num">06 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 07: TEA BREAK (LIVE 10:00 COUNTDOWN TIMER) -->
+  <section id="tea-break" class="step slide break-em"
+           data-x="11700" data-y="40" data-z="380" data-scale="1.15" data-theme="break-em"
+           data-notes="11:00–11:10: Quick 10-minute tea break! Click Start on the 10:00 countdown timer and leave it up on the projector while attendees grab tea and show off their builds.">
+    <div class="bg-decor">
+      <div class="break-ring-outer"></div>
+      <div class="break-ring-inner"></div>
+    </div>
+    <div class="slide-inner">
+      <div class="break-center">
+        <div class="eyebrow"><span class="dot"></span>11:00 – 11:10 · Refreshment Break</div>
+        <h2 class="break-title">Tea <em class="accent-soft">break.</em></h2>
+        <div class="rule-accent" style="margin: 0 0 24px 0;"></div>
+        <div class="break-pill-row">
+          <span class="break-time-pill">Back at 11:10</span>
+          <span class="break-next">Next: AI isn’t just for developers</span>
+        </div>
+        <div class="break-timer-widget" data-timer-id="tea" data-seconds="600">
+          <span class="timer-readout" data-timer-display>10:00</span>
+          <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+          <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>Tea Break</span><span class="page-num">07 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       TIER 2: EVERYDAY WORK LAB & LUNCH (11:10 – 14:15)
+       ========================================================= -->
+
+  <!-- SLIDE 08: CHAPTER 02 -->
+  <section id="ch2" class="step slide dark"
+           data-x="1750" data-y="1850" data-z="0" data-rotate-y="6" data-scale="1" data-theme="dark"
+           data-notes="Chapter 02 (11:10–13:10): Now that everyone has seen how fast a playful app comes together, let's bring that exact same superpower into serious Monday-morning work across every career.">
+    <img class="hero-bg" src="assets/hero-morning-work.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">02</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 02 · 11:10 – 13:10</div>
+        <h2 class="h-chapter">AI isn’t <em class="accent-dark">just</em> for developers.</h2>
+        <p class="subtitle" style="max-width: 500px;">Turn everyday briefs, spreadsheets, and rules into finished presentations and real work tools.</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>02 · Everyday Work</span><span class="page-num">08 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 09: ACROSS CAREERS -->
+  <section id="careers" class="step slide light"
+           data-x="3750" data-y="1850" data-z="-220" data-rotate-z="2" data-scale="1" data-theme="light"
+           data-notes="11:10–11:25: Walk through the 6 career cards quickly so every person in the room sees their own job reflected. Ask who represents Finance, HR, Teaching, Ops, Sales, and Founders.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>11:10 – 11:25 · Across Careers</div>
+      <h2 class="h2">Same AI. <em class="accent">Six</em> different jobs.</h2>
+      <div class="careers-grid">
+        <div class="career-card">
+          <div>
+            <div class="career-kicker">01 · Numbers &amp; Compliance</div>
+            <div class="career-title">Finance &amp; Tax</div>
+          </div>
+          <p class="career-desc">Interactive tax calculators, budget variance trackers, and clean monthly executive summaries.</p>
+        </div>
+
+        <div class="career-card accent-card">
+          <div>
+            <div class="career-kicker">02 · Teams &amp; Delivery</div>
+            <div class="career-title">Management &amp; Ops</div>
+          </div>
+          <p class="career-desc">Board-ready slide decks, project trackers, and clear SOP checklists generated from raw meeting notes.</p>
+        </div>
+
+        <div class="career-card">
+          <div>
+            <div class="career-kicker">03 · Culture &amp; Hiring</div>
+            <div class="career-title">HR &amp; People</div>
+          </div>
+          <p class="career-desc">Employee onboarding hubs, leave-policy helpers, and structured interview scorecards.</p>
+        </div>
+
+        <div class="career-card accent-card">
+          <div>
+            <div class="career-kicker">04 · Learning &amp; Clarity</div>
+            <div class="career-title">Teaching &amp; Training</div>
+          </div>
+          <p class="career-desc">Interactive classroom quizzes, visual concept explainers, and reusable grading rubrics.</p>
+        </div>
+
+        <div class="career-card">
+          <div>
+            <div class="career-kicker">05 · Growth &amp; Clients</div>
+            <div class="career-title">Sales &amp; Marketing</div>
+          </div>
+          <p class="career-desc">Tailored client pitch decks, instant ROI estimators, and crisp campaign landing pages.</p>
+        </div>
+
+        <div class="career-card accent-card">
+          <div>
+            <div class="career-kicker">06 · Wearing Every Hat</div>
+            <div class="career-title">Founders &amp; Owners</div>
+          </div>
+          <p class="career-desc">Branded invoice generators, client intake forms, and weekly investor update builders.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>02 · Across Careers</span><span class="page-num">09 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 10: HANDS-ON LAB (TRACK SPOTLIGHT + 60:00 LAB TIMER) -->
+  <section id="work-lab" class="step slide light"
+           data-x="5750" data-y="1850" data-z="0" data-rotate-y="-5" data-scale="1" data-theme="light"
+           data-notes="11:25–12:25 (1 full hour): Everyone chooses Track A (Work Presentation Deck) or Track B (Functional Tax Calculator). Click either track card to spotlight it while explaining, and start the 60:00 Lab Timer right in the top bar!">
+    <div class="slide-inner">
+      <div class="eyebrow-row">
+        <div class="eyebrow"><span class="dot"></span>11:25 – 12:25 · Hands-On Lab · Click a Track to Spotlight</div>
+        <div class="lab-timer-pill" data-timer-id="lab" data-seconds="3600">
+          <span style="font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #A3A8AE;">Lab Timer</span>
+          <span class="timer-readout" data-timer-display>60:00</span>
+          <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+          <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+        </div>
+      </div>
+      <h2 class="h2">Pick <em class="accent">one</em> real work tool to build</h2>
+      <div class="lab-wrap">
+        <div class="tracks-grid" data-spotlight-group="lab-tracks">
+          <div class="track-card track-a" data-spotlight-card="track-a">
+            <div>
+              <span class="track-badge">Track A · Presentations</span>
+              <div class="track-title">Work Presentation Deck</div>
+              <p class="track-desc">Turn a messy topic, report, or meeting brief into a clean, styled PowerPoint or browser deck you can actually present at work.</p>
+            </div>
+            <div class="track-sample">
+              “Create a 6-slide quarterly review presentation for leadership with clean typography, 3 key metrics, and a printable PPTX file.”
+            </div>
+          </div>
+
+          <div class="track-card track-b" data-spotlight-card="track-b">
+            <div>
+              <span class="track-badge">Track B · Practical App</span>
+              <div class="track-title">Functional Tax Calculator</div>
+              <p class="track-desc">Build an interactive personal or business tax calculator with real income slabs, rebate inputs, and an instant monthly take-home breakdown.</p>
+            </div>
+            <div class="track-sample">
+              “Build a clean single-page tax calculator with editable tax brackets, investment rebate slider, and downloadable summary.”
+            </div>
+          </div>
+        </div>
+
+        <div class="prompt-strip-4">
+          <div class="ps4-item">
+            <span class="ps4-step">Step 01</span>
+            <span class="ps4-label">State goal &amp; output format</span>
+          </div>
+          <div class="ps4-item">
+            <span class="ps4-step">Step 02</span>
+            <span class="ps4-label">Give real rules &amp; numbers</span>
+          </div>
+          <div class="ps4-item">
+            <span class="ps4-step">Step 03</span>
+            <span class="ps4-label">Describe look &amp; audience</span>
+          </div>
+          <div class="ps4-item">
+            <span class="ps4-step">Step 04</span>
+            <span class="ps4-label">Open, test &amp; ask for fixes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>02 · Hands-On Lab</span><span class="page-num">10 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 11: FROM BUILDING TO PROBLEM-SOLVING -->
+  <section id="polish" class="step slide light"
+           data-x="7750" data-y="1850" data-z="-220" data-rotate-z="-2" data-scale="1" data-theme="light"
+           data-notes="12:25–13:10: The real skill isn't the first prompt — it's spotting what's slightly off and guiding AI through two or three quick refinements. At 12:45, invite 3–4 volunteers up to showcase their deck or calculator!">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>12:25 – 13:10 · From Building to Problem-Solving</div>
+      <h2 class="h2">First drafts are <em class="accent">starting points</em></h2>
+      <div class="polish-wrap">
+        <div class="polish-grid">
+          <div class="polish-card">
+            <div>
+              <div class="polish-num">01</div>
+              <div class="polish-title">Test with real numbers</div>
+              <p class="polish-desc">Type an unusual salary, an edge-case deduction, or your real Q3 figures — never trust a formula until you check it.</p>
+            </div>
+            <div class="polish-tip">Ask: “Walk me through the math step by step.”</div>
+          </div>
+
+          <div class="polish-card">
+            <div>
+              <div class="polish-num">02</div>
+              <div class="polish-title">Fix one thing at a time</div>
+              <p class="polish-desc">Instead of rewriting everything, give crisp visual feedback: bigger headlines, fewer bullets, clearer labels, or mobile fit.</p>
+            </div>
+            <div class="polish-tip">Ask: “Cut slide 3 text in half and highlight the metric.”</div>
+          </div>
+
+          <div class="polish-card">
+            <div>
+              <div class="polish-num">03</div>
+              <div class="polish-title">Package it for Monday</div>
+              <p class="polish-desc">Export a shareable PowerPoint, PDF, or standalone HTML file so colleagues can open it without installing anything.</p>
+            </div>
+            <div class="polish-tip">Ask: “Save a clean printable version I can email.”</div>
+          </div>
+        </div>
+
+        <div class="showcase-bar">
+          <div>
+            <div class="showcase-kicker">Volunteer Showcase · 12:45 – 13:10</div>
+            <div class="showcase-title">Show what you built in 2 minutes</div>
+          </div>
+          <div class="showcase-sub">Share your deck or tax calculator on the big screen — rough edges welcome, real progress celebrated.</div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>02 · Polish &amp; Showcase</span><span class="page-num">11 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 12: PRAYER BREAK & LUNCH (LIVE 65:00 COUNTDOWN TIMER) -->
+  <section id="lunch-break" class="step slide break-warm"
+           data-x="9850" data-y="1850" data-z="380" data-scale="1.15" data-theme="break-warm"
+           data-notes="13:10–14:15: Prayer break and lunch! Start the 65:00 countdown timer on the projector and remind everyone we kick off the afternoon promptly at 14:15 with Chapter 03 — connecting AI directly to Chrome, Gmail, and WhatsApp.">
+    <div class="bg-decor">
+      <div class="break-ring-outer"></div>
+      <div class="break-ring-inner"></div>
+    </div>
+    <div class="slide-inner">
+      <div class="break-center">
+        <div class="eyebrow"><span class="dot"></span>13:10 – 14:15 · Midday Break</div>
+        <h2 class="break-title">Prayer break <em class="accent-soft">&amp; lunch.</em></h2>
+        <div class="rule-accent" style="margin: 0 0 24px 0;"></div>
+        <div class="break-pill-row">
+          <span class="break-time-pill">Back at 14:15</span>
+          <span class="break-next">Afternoon: You called the AI all morning — can AI call you?</span>
+        </div>
+        <div class="break-timer-widget" data-timer-id="lunch" data-seconds="3900">
+          <span class="timer-readout" data-timer-display>65:00</span>
+          <button type="button" class="timer-btn primary" data-timer-toggle>Start</button>
+          <button type="button" class="timer-btn" data-timer-reset>Reset</button>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>Prayer &amp; Lunch</span><span class="page-num">12 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       TIER 3: CONNECTED AI & GMAIL AUTOMATION (14:15 – 15:05)
+       ========================================================= -->
+
+  <!-- SLIDE 13: CHAPTER 03 -->
+  <section id="ch3" class="step slide dark"
+           data-x="950" data-y="3650" data-z="0" data-rotate-y="6" data-scale="1" data-theme="dark"
+           data-notes="Chapter 03 (14:15–14:30): Welcome back! This morning we built standalone games and work tools. This afternoon we cross into AI agents — letting AI work directly inside the apps you already use every day.">
+    <img class="hero-bg" src="assets/hero-ch1-computer.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">03</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 03 · 14:15 – 14:30</div>
+        <h2 class="h-chapter">You called the AI. <em class="accent-dark">Can AI call you?</em></h2>
+        <p class="subtitle" style="max-width: 520px;">Can AI actually use your computer — read your emails, prepare replies, and reach out for you on WhatsApp?</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>03 · Computer Use</span><span class="page-num">13 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 14: WHY SKILLS UNLOCK THE FREE TIER -->
+  <section id="skills-free-tier" class="step slide light"
+           data-x="2900" data-y="3650" data-z="-220" data-rotate-z="2" data-scale="1" data-theme="light"
+           data-notes="14:15–14:30: Keep it simple — no technical math needed! Explain that reusable Skills act like smart playbooks. Without a skill, AI guesses and takes screenshots, burning through free limits and pushing people to paid plans. With a skill, AI gets paid-tier results right on your free plan.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>14:15 – 14:30 · Why Skills Matter</div>
+      <h2 class="h2">The right <em class="accent">skills</em> unlock paid-level work on the <em class="accent-warm">free tier</em></h2>
+      <div class="bn-wrap">
+        <div class="bn-compare">
+          <div class="bn-panel old">
+            <div>
+              <div class="bn-kicker">Without Skills · Blind Trial &amp; Error</div>
+              <div class="bn-big">Paid-tier cost</div>
+              <div class="bn-unit-lg">Slow guesswork on every task</div>
+            </div>
+            <ul class="bn-bullets">
+              <li><span class="bn-mark-bad">×</span><span>Takes repeated screenshots and guesses where to click</span></li>
+              <li><span class="bn-mark-bad">×</span><span>Hits free daily limits fast, pushing people toward paid plans</span></li>
+              <li><span class="bn-mark-bad">×</span><span>Re-learns Gmail or WhatsApp from scratch every single time</span></li>
+            </ul>
+          </div>
+
+          <div class="bn-panel new">
+            <div>
+              <div class="bn-kicker">With Reusable Skills · Smart Playbooks</div>
+              <div class="bn-big">Free-tier ready</div>
+              <div class="bn-unit-lg">One playbook · Works every time</div>
+            </div>
+            <ul class="bn-bullets">
+              <li><span class="bn-mark-ok">✓</span><span>AI already knows the exact steps for Gmail, WhatsApp &amp; work apps</span></li>
+              <li><span class="bn-mark-ok">✓</span><span>Does far more on your free tier at a fraction of the cost</span></li>
+              <li><span class="bn-mark-ok">✓</span><span>Runs 100% locally inside your signed-in Chrome tabs</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="skill-callout">
+          <div class="skill-callout-text">
+            <strong>The free-tier secret:</strong> Teach Antigravity a workflow once as a reusable <strong>Skill</strong> (or plug in a ready-made <strong>MCP tool</strong>) — and get paid-tier results without upgrading.
+          </div>
+          <span class="skill-badge">Skills &amp; MCP</span>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>03 · Skills &amp; Free Tier</span><span class="page-num">14 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 15: CHAPTER 04 -->
+  <section id="ch4" class="step slide dark"
+           data-x="4850" data-y="3650" data-z="0" data-rotate-y="-6" data-scale="1" data-theme="dark"
+           data-notes="Chapter 04 (14:30–15:05): Introduce MCP in one everyday analogy — think of it like USB-C for AI. One simple standard plug between Antigravity and the apps already open in Chrome.">
+    <img class="hero-bg" src="assets/hero-ch2-mcp.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">04</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 04 · 14:30 – 15:05</div>
+        <h2 class="h-chapter">Connecting AI to your <em class="accent-dark">everyday tools</em></h2>
+        <p class="subtitle" style="max-width: 500px;">Think of MCP as USB-C for AI — one private plug between Antigravity and Chrome, with zero coding.</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>04 · MCP &amp; Gmail</span><span class="page-num">15 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 16: 2-MINUTE CONNECT SETUP (1-CLICK COPY + SPOTLIGHT) -->
+  <section id="connect-setup" class="step slide light"
+           data-x="6800" data-y="3650" data-z="-240" data-rotate-z="-2" data-scale="1" data-theme="light"
+           data-notes="14:30–15:05: Give the room 2 minutes to connect Chrome! Recommend Path A (chrome://inspect/#remote-debugging + /browser skill) for everyone because it needs zero extension install and works across Gmail, WhatsApp, and any site. Click Path A or Path B to spotlight either option!">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · 2-Minute Connect Setup · Click a Path to Spotlight</div>
+      <h2 class="h2 compact">Connect Chrome in <em class="accent">three quick steps</em></h2>
+      <div class="connect-wrap">
+        <div class="connect-grid" data-spotlight-group="connect-paths">
+          <div class="connect-card path-a" data-spotlight-card="path-a">
+            <div>
+              <span class="connect-kicker">Path A · Recommended for Everyone</span>
+              <div class="connect-title">Chrome Remote Debugging + Skill</div>
+              <p class="connect-tagline">Zero extension install · Works on Gmail, WhatsApp &amp; any website</p>
+              <div class="connect-steps">
+                <div class="connect-step">
+                  <span class="c-step-num">1</span>
+                  <span>Open <code class="inline-code">chrome://inspect/#remote-debugging</code><button type="button" class="inline-copy-btn copy-prompt-btn" id="copyChromeInspectBtn" data-copy="chrome://inspect/#remote-debugging">Copy</button> in Chrome → toggle <strong>Remote Debugging</strong> ON</span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">2</span>
+                  <span>Click <strong>Allow</strong> when Chrome asks <em>“Allow remote debugging?”</em></span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">3</span>
+                  <span>Keep Gmail / WhatsApp open and start with <code class="inline-code">/browser</code> in Antigravity!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connect-card path-b" data-spotlight-card="path-b">
+            <div>
+              <span class="connect-kicker">Path B · Optional MCP Extension</span>
+              <div class="connect-title">Message Browser Extension</div>
+              <p class="connect-tagline">Adds visual Side Panel approval cards &amp; 1-click Web Chat copy</p>
+              <div class="connect-steps">
+                <div class="connect-step">
+                  <span class="c-step-num">1</span>
+                  <span>Double-click <code class="inline-code dark">Install-Mac.command</code> or <code class="inline-code dark">Install-Windows.bat</code></span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">2</span>
+                  <span>Chrome → <code class="inline-code dark">chrome://extensions</code> → Developer mode → <strong>Load unpacked</strong> (<code class="inline-code dark">extension</code>)</span>
+                </div>
+                <div class="connect-step">
+                  <span class="c-step-num">3</span>
+                  <span>Restart Antigravity → look for the green <span class="badge-green-inline">Connected to AI ✓</span> badge!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-callout">
+          <div class="skill-callout-text">
+            <strong>Both paths run 100% locally on your laptop</strong> — no passwords shared, no cloud middleman.
+          </div>
+          <span class="skill-badge">100% Local · Private</span>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>04 · 2-Minute Setup</span><span class="page-num">16 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 17: LIVE GMAIL DEMO (1-CLICK COPY PROMPTS) -->
+  <section id="gmail-demo" class="step slide light"
+           data-x="8750" data-y="3650" data-z="0" data-rotate-y="5" data-scale="1" data-theme="light"
+           data-notes="14:30–15:05: Show the clean 3-node diagram first (nothing touches external servers, no passwords shared), then click Copy Prompt on either card to run Morning Triage + Smart Drafting live in Antigravity!">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · Live Gmail Demo</div>
+      <h2 class="h2">Ten unread emails in <em class="accent">five seconds</em></h2>
+      <div class="gmail-wrap">
+        <div class="arch-compact">
+          <div class="arch-item">
+            <div class="arch-kicker">Your AI Assistant</div>
+            <div class="arch-name">Antigravity</div>
+            <div class="arch-note">Understands plain English</div>
+          </div>
+
+          <div class="arch-arrow">
+            <svg width="32" height="20" viewBox="0 0 36 24" fill="none"><path d="M2 12H33M33 12L25 5M33 12L25 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="arch-item center">
+            <div class="arch-kicker">MCP · 100% Localhost</div>
+            <div class="arch-name">Local Bridge / Skill</div>
+            <div class="arch-note">No passwords · No cloud DB</div>
+          </div>
+
+          <div class="arch-arrow">
+            <svg width="32" height="20" viewBox="0 0 36 24" fill="none"><path d="M2 12H33M33 12L25 5M33 12L25 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-kicker">Your Signed-In Tabs</div>
+            <div class="arch-name">Chrome</div>
+            <div class="arch-note">Gmail &amp; WhatsApp Web</div>
+          </div>
+        </div>
+
+        <div class="gmail-prompts">
+          <div class="gmail-card">
+            <div>
+              <div class="prompt-label-row">
+                <div class="prompt-label">Live Prompt 01 · Morning Triage</div>
+                <button type="button" class="mini-action-btn copy-prompt-btn" data-copy="Check my unread Gmail messages and group them into Urgent, Needs Reply, and FYI.">Copy Prompt</button>
+              </div>
+              <div class="gmail-quote">“Check my unread Gmail messages and group them into Urgent, Needs Reply, and FYI.”</div>
+              <p class="gmail-sub">Turns a noisy inbox into a calm, prioritized 3-part briefing in seconds.</p>
+            </div>
+            <div class="pill-row">
+              <span class="mini-pill">Free-tier friendly</span>
+              <span class="mini-pill">Exact senders &amp; times</span>
+              <span class="mini-pill">Zero screenshots</span>
+            </div>
+          </div>
+
+          <div class="gmail-card dark-card">
+            <div>
+              <div class="prompt-label-row">
+                <div class="prompt-label">Live Prompt 02 · Smart Drafting</div>
+                <button type="button" class="mini-action-btn dark copy-prompt-btn" data-copy="Open the cancelled meeting email and draft a warm, concise reply.">Copy Prompt</button>
+              </div>
+              <div class="gmail-quote">“Open the cancelled meeting email and draft a warm, concise reply.”</div>
+              <p class="gmail-sub">Reads full thread context and saves a ready-to-review draft directly in Gmail.</p>
+            </div>
+            <div class="pill-row">
+              <span class="mini-pill">Drafts in Gmail</span>
+              <span class="mini-pill">Matches your tone</span>
+              <span class="mini-pill">Never sends unasked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>04 · Live Gmail Demo</span><span class="page-num">17 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 18: HUMAN-IN-THE-LOOP SAFETY (LIVE INTERACTIVE APPROVAL CARD) -->
+  <section id="safety-approval" class="step slide light"
+           data-x="10700" data-y="3650" data-z="220" data-rotate-y="-4" data-scale="1.08" data-theme="light"
+           data-notes="14:30–15:05: The trust moment! Click Send Now, Save as Draft, or Cancel right on the Chrome Side Panel mockup to demonstrate human-in-the-loop approval live, then click Replay Demo. You can also click any of the 3 safety levels on the left!">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>14:30 – 15:05 · Human-in-the-Loop Safety · Interactive Demo</div>
+      <h2 class="h2">AI drafts the work. <em class="accent-warm">You</em> press send.</h2>
+      <div class="approval-layout">
+        <div class="modes-stack" id="safetyModesStack">
+          <button type="button" class="mode-card rec" data-safety-mode="ask" data-mode-label="Ask before sending">
+            <div class="mode-top">
+              <span class="mode-name">Ask before sending</span>
+              <span class="mode-badge em">Default</span>
+            </div>
+            <p class="mode-desc">Reads and drafts freely, then pauses on the approval card for your click before any message goes out.</p>
+          </button>
+
+          <button type="button" class="mode-card" data-safety-mode="drafts" data-mode-label="Drafts only">
+            <div class="mode-top">
+              <span class="mode-name">Drafts only</span>
+              <span class="mode-badge st">Extra Cautious</span>
+            </div>
+            <p class="mode-desc">Never sends directly — every email or WhatsApp reply stays saved as a draft for manual review.</p>
+          </button>
+
+          <button type="button" class="mode-card" data-safety-mode="auto" data-mode-label="Auto-send · Pause AI ready">
+            <div class="mode-top">
+              <span class="mode-name">Send automatically</span>
+              <span class="mode-badge tc">Opt-In Only</span>
+            </div>
+            <p class="mode-desc">Instant execution only when you turn it on — paired with a 1-click <strong>Pause AI</strong> kill switch anytime.</p>
+          </button>
+        </div>
+
+        <div class="sidepanel-shell">
+          <div class="sidepanel-topbar">
+            <div class="sp-brand">
+              <div class="sp-logo">M</div>
+              <span>Message Browser · Side Panel</span>
+            </div>
+            <div class="sp-status"><span class="green-dot" style="width:8px;height:8px;box-shadow:none;"></span><span id="spModeLabel">Ask before sending</span></div>
+          </div>
+          <div class="sidepanel-body">
+            <div class="approval-card-ui" id="approvalCardUi">
+              <div class="ac-header">
+                <div class="ac-badge" id="acBadge"><span class="amber-dot"></span><span id="acBadgeText">Gmail · Waiting for your OK</span></div>
+                <div class="ac-time" id="acTime">Just now</div>
+              </div>
+              <div class="ac-meta">
+                <div class="k">To</div>
+                <div class="v">alex.rivera@example.com</div>
+                <div class="k">Subject</div>
+                <div class="v">Tomorrow’s 10 AM meeting</div>
+              </div>
+              <div class="ac-preview">
+                Hi Alex — thanks for the quick heads-up! No problem at all moving tomorrow’s 10 AM session. Thursday at 2:00 PM works great on my end. Let me know if that suits you.
+              </div>
+              <div class="ac-actions" id="acActions">
+                <button type="button" class="btn-ui send" id="acSendBtn">✓ Send Now</button>
+                <button type="button" class="btn-ui draft" id="acDraftBtn">Save as Draft</button>
+                <button type="button" class="btn-ui cancel" id="acCancelBtn">Cancel</button>
+              </div>
+              <div class="ac-result-banner" id="acResultBanner" aria-live="polite">
+                <span id="acResultText"></span>
+                <button type="button" class="mini-action-btn" id="acReplayBtn">↺ Replay Demo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>04 · Approval &amp; Controls</span><span class="page-num">18 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       TIER 4: WHATSAPP, AI AGENTS & CLOSING (15:05 – 16:30)
+       ========================================================= -->
+
+  <!-- SLIDE 19: CHAPTER 05 -->
+  <section id="ch5" class="step slide dark"
+           data-x="1650" data-y="5450" data-z="0" data-rotate-y="6" data-scale="1" data-theme="dark"
+           data-notes="Chapter 05 (15:05–15:35): Move from email to WhatsApp Web — where most urgent team updates actually happen — and show how one sentence can bridge Gmail and WhatsApp together.">
+    <img class="hero-bg" src="assets/hero-ch3-whatsapp.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">05</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 05 · 15:05 – 15:35</div>
+        <h2 class="h-chapter">AI beyond the <em class="accent-dark">chat window</em></h2>
+        <p class="subtitle" style="max-width: 500px;">Catching up on busy WhatsApp threads — and connecting Gmail straight to WhatsApp in one sentence.</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>05 · WhatsApp &amp; Integrations</span><span class="page-num">19 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 20: LIVE WHATSAPP & CROSS-APP MAGIC (1-CLICK COPY PROMPTS) -->
+  <section id="whatsapp-demo" class="step slide dark"
+           data-x="3600" data-y="5450" data-z="-220" data-rotate-z="2" data-scale="1" data-theme="dark"
+           data-notes="15:05–15:35: Click Copy Prompt on the unread WhatsApp triage card, run it live, then copy and run the signature cross-app Gmail→WhatsApp prompt! Highlight the bottom note: reusable /browser skills extend this exact pattern to LinkedIn, Sheets, Notion, or any web app.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>15:05 – 15:35 · Live WhatsApp &amp; Cross-App Magic</div>
+      <h2 class="h2 compact">Tame WhatsApp. Let Gmail <em class="accent-dark">talk</em> to it.</h2>
+      <div class="s19-wrap">
+        <div class="s19-prompts">
+          <div class="s19-card">
+            <div>
+              <div class="prompt-label-row">
+                <div class="prompt-label">01 · Unread WhatsApp Triage</div>
+                <button type="button" class="mini-action-btn copy-prompt-btn" data-copy="Check my unread WhatsApp chats, tell me who’s waiting on a reply, and summarize my team group.">Copy Prompt</button>
+              </div>
+              <div class="s19-quote">“Check my unread WhatsApp chats, tell me who’s waiting on a reply, and summarize my team group.”</div>
+            </div>
+            <div class="s19-sub">Skip endless scrolling — get clear owners, open questions, and deadlines.</div>
+          </div>
+
+          <div class="s19-card magic">
+            <div>
+              <div class="prompt-label-row">
+                <div class="prompt-label">02 · Cross-App Flow · Gmail → WhatsApp</div>
+                <button type="button" class="mini-action-btn copy-prompt-btn" data-copy="Check my Gmail for any cancelled meetings today, then draft a short WhatsApp update to my team.">Copy Prompt</button>
+              </div>
+              <div class="s19-quote">“Check my Gmail for any cancelled meetings today, then draft a short WhatsApp update to my team.”</div>
+            </div>
+            <div class="s19-sub">One plain-English prompt bridges two everyday apps seamlessly.</div>
+          </div>
+        </div>
+
+        <div class="flow-3">
+          <div class="flow-box">
+            <div class="flow-step-num">Step 01 · Gmail</div>
+            <div class="flow-title">Reads cancellation</div>
+            <p class="flow-desc">Finds the cancelled meeting, time, and organizer automatically.</p>
+          </div>
+
+          <div class="flow-arrow">
+            <svg width="24" height="20" viewBox="0 0 28 24" fill="none"><path d="M2 12H25M25 12L18 5M25 12L18 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="flow-box">
+            <div class="flow-step-num">Step 02 · WhatsApp</div>
+            <div class="flow-title">Opens team chat</div>
+            <p class="flow-desc">Locates your team thread and prepares a crisp, helpful update.</p>
+          </div>
+
+          <div class="flow-arrow">
+            <svg width="24" height="20" viewBox="0 0 28 24" fill="none"><path d="M2 12H25M25 12L18 5M25 12L18 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="flow-box final">
+            <div class="flow-step-num">Step 03 · Your Call</div>
+            <div class="flow-title">Holds at Send Now</div>
+            <p class="flow-desc">Waits on your Chrome approval card before anyone sees it.</p>
+          </div>
+        </div>
+
+        <div class="skills-note-dark">
+          <span><strong>Reusable <code>/browser</code> Skills</strong> extend this pattern to LinkedIn, Sheets, Notion &amp; any site you use.</span>
+          <span class="skills-note-tag">Extendable Pattern</span>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>05 · Cross-App Magic</span><span class="page-num">20 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 21: CHAPTER 06 -->
+  <section id="ch6" class="step slide dark"
+           data-x="5550" data-y="5450" data-z="0" data-rotate-y="-6" data-scale="1" data-theme="dark"
+           data-notes="Chapter 06 (15:35–16:15): Zoom out to the full picture of computer-using AI agents — what keyboard-and-mouse agents can handle today, and the four habits that keep your data and reputation safe.">
+    <img class="hero-bg" src="assets/hero-ch4-safety.jpg" alt="">
+    <div class="hero-scrim-dark"></div>
+    <div class="slide-inner">
+      <div class="hero-col">
+        <div class="chapter-num">06</div>
+        <div class="eyebrow"><span class="dot"></span>Chapter 06 · 15:35 – 16:15</div>
+        <h2 class="h-chapter compact">The computer is <em class="accent-dark">yours.</em> AI agents in action.</h2>
+        <p class="subtitle" style="max-width: 520px;">Anything you repeat on your computer — clicks, forms, files, emails, messages — can be automated through AI, with you in control.</p>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>06 · AI Agents in Action</span><span class="page-num">21 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 22: KEYBOARD & MOUSE AGENTS + 4 RULES -->
+  <section id="agents-rules" class="step slide light"
+           data-x="7500" data-y="5450" data-z="-200" data-rotate-z="-2" data-scale="1" data-theme="light"
+           data-notes="15:35–16:15: Show the three things real-world agents handle smoothly today (web forms, local files/decks, cross-app drafting), then walk through the four everyday rules everyone can remember tomorrow morning.">
+    <div class="slide-inner">
+      <div class="eyebrow"><span class="dot"></span>15:35 – 16:15 · Keyboard &amp; Mouse Agents + Safety</div>
+      <h2 class="h2 compact">What agents can do — and <em class="accent">four rules</em> to stay safe</h2>
+      <div class="s21-wrap">
+        <div class="cap-pills">
+          <div class="cap-pill"><span class="cap-dot">01</span><span>Navigate tabs &amp; fill repetitive web forms</span></div>
+          <div class="cap-pill"><span class="cap-dot">02</span><span>Organize files, sheets &amp; slide decks</span></div>
+          <div class="cap-pill"><span class="cap-dot">03</span><span>Draft across Gmail, WhatsApp &amp; daily apps</span></div>
+        </div>
+
+        <div class="grid-2x2">
+          <div class="rule-card ivory">
+            <div>
+              <div class="rule-num">RULE 01</div>
+              <div class="rule-title">Keep “Ask before sending” on</div>
+            </div>
+            <p class="rule-desc">Always keep human approval turned on for work, finance, HR, and client threads where tone and accuracy matter.</p>
+          </div>
+
+          <div class="rule-card dark-accent">
+            <div>
+              <div class="rule-num">RULE 02</div>
+              <div class="rule-title">Never share passwords or OTPs</div>
+            </div>
+            <p class="rule-desc">Local connectors reuse your existing browser login — never paste passwords, PINs, or one-time codes into prompts.</p>
+          </div>
+
+          <div class="rule-card dark-accent">
+            <div>
+              <div class="rule-num">RULE 03</div>
+              <div class="rule-title">Start with Read &amp; Summarize</div>
+            </div>
+            <p class="rule-desc">Build comfort on low-risk triage first before letting any AI agent draft, click, or submit forms on your behalf.</p>
+          </div>
+
+          <div class="rule-card ivory">
+            <div>
+              <div class="rule-num">RULE 04</div>
+              <div class="rule-title">Hit Pause anytime</div>
+            </div>
+            <p class="rule-desc">One click on <strong>Pause AI</strong> disconnects your assistant instantly — you stay the pilot at every step.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>06 · Agents &amp; 4 Rules</span><span class="page-num">22 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- SLIDE 23: CLOSING & AFTERNOON SNACKS (LIVE EDITABLE PLEDGE BLANKS) -->
+  <section id="closing" class="step slide dark"
+           data-x="9850" data-y="5450" data-z="420" data-scale="1.35" data-theme="dark"
+           data-notes="16:15–16:30: Anchor the single most important takeaway of the entire day — you leave with the confidence that ANYTHING you do within your computer can be automated through AI. Click the two green blanks on screen to type an attendee's real task live on the projector, then invite questions and afternoon snacks!">
+    <div class="bg-decor">
+      <div class="closing-disc"></div>
+      <div class="closing-disc-inner"></div>
+    </div>
+    <div class="slide-inner">
+      <div class="closing-wrap">
+        <div class="eyebrow"><span class="dot"></span>16:15 – 16:30 · The Takeaway &amp; Afternoon Snacks</div>
+        <h2 class="h-chapter" style="font-size: 62px;">If you do it on a screen, AI <em class="accent-dark">can automate it.</em></h2>
+
+        <div class="pledge-card">
+          <div class="pledge-label-row">
+            <div class="pledge-label">The Confidence You Leave With</div>
+            <div class="pledge-hint">Click blanks to type live</div>
+          </div>
+          <div class="pledge-line">
+            Next time I repeat a task on my computer, I will ask Antigravity to automate <span class="blank" id="pledgeTask" contenteditable="true" spellcheck="false" role="textbox" aria-label="Your task">your task</span>, and reclaim <span class="blank" id="pledgeTime" contenteditable="true" spellcheck="false" role="textbox" aria-label="Time saved">time saved</span>.
+          </div>
+        </div>
+
+        <div class="rule-accent" style="margin: 0 0 20px 0;"></div>
+        <div class="closing-attrib-main">AI in Action: From Prompting to AI Agents · 26 August 2026</div>
+        <div class="closing-attrib-sub">
+          Ishmum Jawad Khan<span class="sep">·</span>Alamin Mahmud
+        </div>
+      </div>
+    </div>
+    <footer class="slide-footer">
+      <span>AI in Action · 26 Aug 2026</span>
+      <div class="footer-right"><span>Closing &amp; Snacks</span><span class="page-num">23 / 23</span></div>
+    </footer>
+  </section>
+
+  <!-- BIRD'S-EYE 3D OVERVIEW STEP -->
+  <section id="overview" class="step"
+           data-x="5780" data-y="2650" data-z="0" data-scale="11.2" data-theme="overview"
+           data-notes="Bird's-Eye 3D Workshop Overview — all 23 slides across the full day (09:00–16:30). Click any slide to fly smoothly into it, or press O to return.">
+  </section>
+
+</div>
+
+<!-- Progress Line & Floating Translucent HUD -->
+<div class="progress-rail" aria-hidden="true">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<nav class="hud-bar" aria-label="3D Presentation Controls">
+  <button class="hud-btn" id="prevBtn" type="button" title="Previous slide (←)">← Prev</button>
+  <span class="hud-counter" id="hudCounter">01 / 23</span>
+  <button class="hud-btn" id="overviewBtn" type="button" title="Bird's-Eye 3D Overview (O)">Overview</button>
+  <button class="hud-btn" id="notesBtn" type="button" title="Speaker Notes (N)">Notes</button>
+  <button class="hud-btn" id="fsBtn" type="button" title="Fullscreen (F)">Fullscreen</button>
+  <button class="hud-btn" id="nextBtn" type="button" title="Next slide (→)">Next →</button>
+</nav>
+
+<aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+  <div class="notes-title">
+    <span>Speaker Notes</span>
+    <span id="notesSlideLabel">Slide 01</span>
+  </div>
+  <div class="notes-body" id="notesBody"></div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. 100% OFFLINE IMPRESS.JS-COMPATIBLE 3D SPATIAL ENGINE
+     ========================================================= */
+  var roots = {};
+
+  function toNumber(value, fallback) {
+    var n = Number(value);
+    return isNaN(n) ? (fallback || 0) : n;
+  }
+
+  function translate(t) {
+    return ' translate3d(' + t.x + 'px,' + t.y + 'px,' + t.z + 'px) ';
+  }
+
+  function rotate(r, revert) {
+    var rX = ' rotateX(' + r.x + 'deg) ';
+    var rY = ' rotateY(' + r.y + 'deg) ';
+    var rZ = ' rotateZ(' + r.z + 'deg) ';
+    return revert ? (rZ + rY + rX) : (rX + rY + rZ);
+  }
+
+  function scale(s) {
+    return ' scale(' + s + ') ';
+  }
+
+  function perspective(p) {
+    return ' perspective(' + p + 'px) ';
+  }
+
+  function computeWindowScale(config) {
+    var hScale = Math.max(window.innerHeight - 104, 240) / config.height;
+    var wScale = Math.max(window.innerWidth - 72, 320) / config.width;
+    var winScale = hScale > wScale ? wScale : hScale;
+    if (config.maxScale && winScale > config.maxScale) winScale = config.maxScale;
+    if (config.minScale && winScale < config.minScale) winScale = config.minScale;
+    return winScale;
+  }
+
+  function createImpress(rootId) {
+    rootId = rootId || 'impress';
+    if (roots[rootId]) return roots[rootId];
+
+    var root = document.getElementById(rootId);
+    if (!root) throw new Error('Impress root #' + rootId + ' not found');
+
+    var config = {
+      width: toNumber(root.dataset.width, 1280),
+      height: toNumber(root.dataset.height, 720),
+      maxScale: toNumber(root.dataset.maxScale, 2.2),
+      minScale: toNumber(root.dataset.minScale, 0),
+      perspective: toNumber(root.dataset.perspective, 1200),
+      transitionDuration: toNumber(root.dataset.transitionDuration, 950)
+    };
+
+    var initialized = false;
+    var canvas = null;
+    var steps = [];
+    var slideSteps = [];
+    var stepsData = {};
+    var activeStep = null;
+    var lastSlideStep = null;
+    var currentState = {
+      translate: { x: 0, y: 0, z: 0 },
+      rotate: { x: 0, y: 0, z: 0 },
+      scale: 1
+    };
+    var windowScale = computeWindowScale(config);
+
+    function triggerEvent(el, name, detail) {
+      var evt = new CustomEvent(name, { bubbles: true, detail: detail || {} });
+      el.dispatchEvent(evt);
+    }
+
+    function initStep(el, idx) {
+      var data = el.dataset;
+      var step = {
+        translate: {
+          x: toNumber(data.x, 0),
+          y: toNumber(data.y, 0),
+          z: toNumber(data.z, 0)
+        },
+        rotate: {
+          x: toNumber(data.rotateX, 0),
+          y: toNumber(data.rotateY, 0),
+          z: toNumber(data.rotateZ !== undefined ? data.rotateZ : data.rotate, 0)
+        },
+        scale: toNumber(data.scale, 1),
+        el: el
+      };
+      if (!el.id) el.id = 'step-' + (idx + 1);
+      stepsData['impress-' + el.id] = step;
+      el.style.transform =
+        'translate(-50%, -50%)' +
+        translate(step.translate) +
+        rotate(step.rotate, false) +
+        scale(step.scale);
+    }
+
+    function resolveStep(elOrIndexOrId) {
+      if (typeof elOrIndexOrId === 'number') {
+        var idx = Math.max(0, Math.min(slideSteps.length - 1, elOrIndexOrId));
+        return slideSteps[idx];
+      }
+      if (typeof elOrIndexOrId === 'string') {
+        var cleaned = elOrIndexOrId.replace(/^#\/?/, '');
+        var byId = document.getElementById(cleaned);
+        if (byId && byId.classList.contains('step')) return byId;
+        var num = parseInt(cleaned, 10);
+        if (!isNaN(num) && num >= 1 && num <= slideSteps.length) {
+          return slideSteps[num - 1];
+        }
+        return null;
+      }
+      if (elOrIndexOrId && elOrIndexOrId.classList && elOrIndexOrId.classList.contains('step')) {
+        return elOrIndexOrId;
+      }
+      return null;
+    }
+
+    function getStepFromHash() {
+      var hash = window.location.hash.replace(/^#\/?/, '');
+      if (!hash) return null;
+      return resolveStep(hash);
+    }
+
+    function goto(elOrIndexOrId, duration) {
+      if (!initialized) return false;
+      var el = resolveStep(elOrIndexOrId);
+      if (!el) return false;
+
+      var prevStep = activeStep;
+      if (prevStep && prevStep !== el) {
+        prevStep.classList.remove('active');
+        triggerEvent(prevStep, 'impress:stepleave', { next: el });
+      }
+
+      el.classList.add('active');
+      activeStep = el;
+      if (el.id !== 'overview') {
+        lastSlideStep = el;
+      }
+
+      var step = stepsData['impress-' + el.id];
+      var target = {
+        rotate: {
+          x: -step.rotate.x,
+          y: -step.rotate.y,
+          z: -step.rotate.z
+        },
+        translate: {
+          x: -step.translate.x,
+          y: -step.translate.y,
+          z: -step.translate.z
+        },
+        scale: 1 / step.scale
+      };
+
+      var zoomin = target.scale >= currentState.scale;
+      var dur = (duration !== undefined) ? toNumber(duration, config.transitionDuration) : config.transitionDuration;
+      var ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      var scaleDelay = (dur > 0 && target.scale !== currentState.scale) ? (zoomin ? Math.round(dur * 0.16) : 0) : 0;
+      var canvasDelay = (dur > 0 && target.scale !== currentState.scale) ? (zoomin ? 0 : Math.round(dur * 0.12)) : 0;
+
+      var targetScale = target.scale * windowScale;
+      var targetPerspective = config.perspective / targetScale;
+
+      root.style.transitionProperty = 'transform';
+      root.style.transitionDuration = dur + 'ms';
+      root.style.transitionTimingFunction = ease;
+      root.style.transitionDelay = scaleDelay + 'ms';
+      root.style.transform = perspective(targetPerspective) + scale(targetScale);
+
+      canvas.style.transitionProperty = 'transform';
+      canvas.style.transitionDuration = dur + 'ms';
+      canvas.style.transitionTimingFunction = ease;
+      canvas.style.transitionDelay = canvasDelay + 'ms';
+      canvas.style.transform = rotate(target.rotate, true) + translate(target.translate);
+
+      currentState = target;
+
+      // Update body state classes & ambient stage theme
+      document.body.classList.toggle('impress-on-overview', el.id === 'overview');
+      document.body.dataset.stageTheme = el.dataset.theme || 'light';
+
+      // Sync URL hash (#/step-id)
+      var desiredHash = '#/' + el.id;
+      if (window.location.hash !== desiredHash) {
+        try {
+          history.replaceState(null, '', desiredHash);
+        } catch (err) {
+          window.location.hash = desiredHash;
+        }
+      }
+
+      triggerEvent(el, 'impress:stepenter', { step: el });
+      return el;
+    }
+
+    function next() {
+      if (!initialized) return false;
+      if (!activeStep || activeStep.id === 'overview') {
+        return goto(lastSlideStep || slideSteps[0]);
+      }
+      var idx = slideSteps.indexOf(activeStep);
+      var nextIdx = (idx + 1) % slideSteps.length;
+      return goto(slideSteps[nextIdx]);
+    }
+
+    function prev() {
+      if (!initialized) return false;
+      if (!activeStep || activeStep.id === 'overview') {
+        return goto(lastSlideStep || slideSteps[0]);
+      }
+      var idx = slideSteps.indexOf(activeStep);
+      var prevIdx = (idx - 1 + slideSteps.length) % slideSteps.length;
+      return goto(slideSteps[prevIdx]);
+    }
+
+    function toggleOverview() {
+      if (!initialized) return false;
+      if (activeStep && activeStep.id === 'overview') {
+        return goto(lastSlideStep || slideSteps[0]);
+      }
+      return goto('overview');
+    }
+
+    function init() {
+      if (initialized) return api;
+
+      canvas = document.createElement('div');
+      canvas.className = 'impress-canvas';
+      while (root.firstChild) {
+        canvas.appendChild(root.firstChild);
+      }
+      root.appendChild(canvas);
+
+      steps = Array.prototype.slice.call(canvas.querySelectorAll('.step'));
+      slideSteps = steps.filter(function (s) { return s.id !== 'overview'; });
+      steps.forEach(initStep);
+
+      // Clicking any inactive slide (or any slide in Overview) flies straight into it
+      slideSteps.forEach(function (stepEl) {
+        stepEl.addEventListener('click', function () {
+          if (document.body.classList.contains('impress-on-overview') || stepEl !== activeStep) {
+            goto(stepEl);
+          }
+        });
+      });
+
+      window.addEventListener('resize', function () {
+        windowScale = computeWindowScale(config);
+        if (activeStep) goto(activeStep, 0);
+      });
+
+      window.addEventListener('hashchange', function () {
+        var target = getStepFromHash();
+        if (target && target !== activeStep) {
+          goto(target);
+        }
+      });
+
+      initialized = true;
+      document.body.classList.add('impress-supported', 'impress-enabled');
+      triggerEvent(root, 'impress:init', { api: api });
+
+      var startStep = getStepFromHash() || slideSteps[0];
+      goto(startStep, 0);
+      return api;
+    }
+
+    var api = {
+      init: init,
+      goto: goto,
+      next: next,
+      prev: prev,
+      toggleOverview: toggleOverview,
+      getActiveStep: function () { return activeStep; },
+      getSteps: function () { return steps.slice(); },
+      getSlideSteps: function () { return slideSteps.slice(); }
+    };
+
+    roots[rootId] = api;
+    return api;
+  }
+
+  window.impress = createImpress;
+
+  /* =========================================================
+     2. INITIALIZE ENGINE, HUD, NOTES & KEYBOARD NAVIGATION
+     ========================================================= */
+  var api = window.impress();
+  api.init();
+
+  var hudCounter = document.getElementById('hudCounter');
+  var progressFill = document.getElementById('progressFill');
+  var overviewBtn = document.getElementById('overviewBtn');
+  var notesBtn = document.getElementById('notesBtn');
+  var notesDrawer = document.getElementById('notesDrawer');
+  var notesSlideLabel = document.getElementById('notesSlideLabel');
+  var notesBody = document.getElementById('notesBody');
+  var slides = api.getSlideSteps();
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function syncHud(stepEl) {
+    if (!stepEl) return;
+    var isOv = stepEl.id === 'overview';
+    overviewBtn.classList.toggle('active-toggle', isOv);
+    if (isOv) {
+      hudCounter.textContent = 'MAP · ' + pad(slides.length);
+      notesSlideLabel.textContent = '3D Overview';
+      progressFill.style.width = '100%';
+    } else {
+      var idx = slides.indexOf(stepEl);
+      hudCounter.textContent = pad(idx + 1) + ' / ' + pad(slides.length);
+      notesSlideLabel.textContent = 'Slide ' + pad(idx + 1);
+      progressFill.style.width = (((idx + 1) / slides.length) * 100).toFixed(2) + '%';
+    }
+    notesBody.textContent = stepEl.dataset.notes || '';
+
+    // Auto-close Mini-Snake if navigating away from Slide 6
+    if (stepEl.id !== 'live-build' && typeof snakeApi !== 'undefined' && snakeApi && snakeApi.isOpen()) {
+      snakeApi.close();
+    }
+  }
+
+  document.getElementById('impress').addEventListener('impress:stepenter', function (e) {
+    syncHud(e.target);
+  });
+  syncHud(api.getActiveStep());
+
+  document.getElementById('prevBtn').addEventListener('click', function () { api.prev(); });
+  document.getElementById('nextBtn').addEventListener('click', function () { api.next(); });
+  overviewBtn.addEventListener('click', function () { api.toggleOverview(); });
+  notesBtn.addEventListener('click', function () {
+    var open = notesDrawer.classList.toggle('open');
+    notesBtn.classList.toggle('active-toggle', open);
+  });
+  document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {});
+    } else {
+      document.exitFullscreen && document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function isEditableTarget(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    var tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  }
+
+  window.addEventListener('keydown', function (e) {
+    if (isEditableTarget(e.target)) return;
+
+    // When Mini-Snake overlay is open, route keys exclusively to the game
+    if (snakeApi.isOpen()) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        snakeApi.close();
+      } else {
+        snakeApi.handleKey(e);
+      }
+      return;
+    }
+
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      api.next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      api.prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      api.goto(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      api.goto(slides.length - 1);
+    } else if (e.key === 'o' || e.key === 'O') {
+      e.preventDefault();
+      api.toggleOverview();
+    } else if (e.key === 'Escape') {
+      if (document.body.classList.contains('impress-on-overview')) {
+        e.preventDefault();
+        api.toggleOverview();
+      }
+    } else if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      var open = notesDrawer.classList.toggle('open');
+      notesBtn.classList.toggle('active-toggle', open);
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  });
+
+  /* =========================================================
+     3. SHARED 1-CLICK COPY HELPER (WORKS 100% OFFLINE)
+     ========================================================= */
+  function copyTextToClipboard(text, btn) {
+    var done = function () {
+      var orig = btn.dataset.origLabel || btn.textContent;
+      btn.dataset.origLabel = orig;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1700);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text);
+        done();
+      });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll('.copy-prompt-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      copyTextToClipboard(btn.dataset.copy || '', btn);
+    });
+  });
+
+  /* =========================================================
+     4. SLIDE 03: INTERACTIVE SETUP CHECKLIST
+     ========================================================= */
+  var checkRows = Array.prototype.slice.call(document.querySelectorAll('#setupChecklist .check-row'));
+  var setupPill = document.getElementById('setupProgressPill');
+  var setupFooter = document.getElementById('setupFooterStatus');
+  var setupFooterText = document.getElementById('setupFooterText');
+
+  function updateSetupProgress() {
+    var checkedCount = checkRows.filter(function (r) { return r.classList.contains('checked'); }).length;
+    if (checkedCount === checkRows.length) {
+      setupPill.textContent = '3 / 3 Ready!';
+      setupPill.classList.add('done');
+      setupFooter.classList.add('all-ready');
+      setupFooterText.textContent = '3/3 Ready! Give us a thumbs-up — let’s build!';
+    } else {
+      setupPill.textContent = checkedCount + ' / 3 Ready';
+      setupPill.classList.remove('done');
+      setupFooter.classList.remove('all-ready');
+      setupFooterText.textContent = 'Check all three — then give us a thumbs-up!';
+    }
+  }
+
+  checkRows.forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isChecked = row.classList.toggle('checked');
+      row.setAttribute('aria-checked', String(isChecked));
+      var icon = row.querySelector('.check-icon');
+      icon.textContent = isChecked ? '✓' : row.dataset.checkIdx;
+      updateSetupProgress();
+    });
+  });
+
+  /* =========================================================
+     5. SLIDE 05: INTERACTIVE LIVE POLL TALLY
+     ========================================================= */
+  var pollCounts = { '1': 0, '2': 0, '3': 0 };
+
+  function renderPollCounts() {
+    Object.keys(pollCounts).forEach(function (id) {
+      var badge = document.querySelector('[data-poll-count="' + id + '"]');
+      if (badge) {
+        var c = pollCounts[id];
+        badge.textContent = c + (c === 1 ? ' hand' : ' hands');
+      }
+    });
+  }
+
+  document.querySelectorAll('#pollGrid .poll-card').forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var id = card.dataset.pollId;
+      pollCounts[id] = (pollCounts[id] || 0) + 1;
+      renderPollCounts();
+      var badge = card.querySelector('.poll-count-badge');
+      badge.classList.remove('pop');
+      void badge.offsetWidth;
+      badge.classList.add('pop');
+      setTimeout(function () { badge.classList.remove('pop'); }, 200);
+    });
+  });
+
+  document.getElementById('pollResetBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    pollCounts = { '1': 0, '2': 0, '3': 0 };
+    renderPollCounts();
+  });
+
+  /* =========================================================
+     6. SLIDE 06: INLINE PLAYABLE CANVAS MINI-SNAKE DEMO
+     ========================================================= */
+  var snakeOverlay = document.getElementById('snakeOverlay');
+  var snakeCanvas = document.getElementById('snakeCanvas');
+  var sCtx = snakeCanvas.getContext('2d');
+  var snakeScoreEl = document.getElementById('snakeScore');
+  var snakeBestEl = document.getElementById('snakeBest');
+  var snakeStatusEl = document.getElementById('snakeStatusText');
+  var snakePauseBtn = document.getElementById('snakePauseBtn');
+
+  var snakeApi = (function () {
+    var GRID = 20;
+    var CELL = snakeCanvas.width / GRID;
+    var snake = [];
+    var dir = { x: 1, y: 0 };
+    var nextDir = { x: 1, y: 0 };
+    var food = { x: 14, y: 10 };
+    var score = 0;
+    var best = 0;
+    var running = false;
+    var paused = false;
+    var gameOver = false;
+    var loopId = null;
+
+    function spawnFood() {
+      var tries = 0;
+      while (tries < 200) {
+        var fx = Math.floor(Math.random() * GRID);
+        var fy = Math.floor(Math.random() * GRID);
+        var clash = snake.some(function (seg) { return seg.x === fx && seg.y === fy; });
+        if (!clash) { food = { x: fx, y: fy }; return; }
+        tries++;
+      }
+    }
+
+    function setStatus(label, msg) {
+      snakeStatusEl.innerHTML = '<strong>' + label + '</strong>' + msg;
+    }
+
+    function resetGame() {
+      snake = [{ x: 8, y: 10 }, { x: 7, y: 10 }, { x: 6, y: 10 }];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      paused = false;
+      gameOver = false;
+      snakeScoreEl.textContent = '0';
+      snakePauseBtn.textContent = '⏸ Pause';
+      spawnFood();
+      setStatus('Status', 'Live &amp; playing — steer with Arrows or WASD!');
+      draw();
+      startLoop();
+    }
+
+    function startLoop() {
+      clearInterval(loopId);
+      running = true;
+      loopId = setInterval(tick, 130);
+    }
+
+    function stopLoop() {
+      clearInterval(loopId);
+      loopId = null;
+      running = false;
+    }
+
+    function tick() {
+      if (paused || gameOver) return;
+      dir = nextDir;
+      var head = {
+        x: (snake[0].x + dir.x + GRID) % GRID,
+        y: (snake[0].y + dir.y + GRID) % GRID
+      };
+      if (snake.some(function (seg) { return seg.x === head.x && seg.y === head.y; })) {
+        gameOver = true;
+        setStatus('Game Over', 'Final score: ' + score + '. Press Space or click Restart to play again!');
+        draw();
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        if (score > best) best = score;
+        snakeScoreEl.textContent = String(score);
+        snakeBestEl.textContent = String(best);
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+      draw();
+    }
+
+    function draw() {
+      sCtx.fillStyle = '#07120E';
+      sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+      // Subtle retro LCD grid
+      sCtx.strokeStyle = 'rgba(34, 197, 139, 0.08)';
+      sCtx.lineWidth = 1;
+      for (var i = 1; i < GRID; i++) {
+        sCtx.beginPath();
+        sCtx.moveTo(i * CELL, 0);
+        sCtx.lineTo(i * CELL, snakeCanvas.height);
+        sCtx.stroke();
+        sCtx.beginPath();
+        sCtx.moveTo(0, i * CELL);
+        sCtx.lineTo(snakeCanvas.width, i * CELL);
+        sCtx.stroke();
+      }
+
+      // Glowing terracotta fruit
+      sCtx.fillStyle = '#F39B62';
+      sCtx.beginPath();
+      sCtx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL * 0.36, 0, Math.PI * 2);
+      sCtx.fill();
+
+      // Snake segments
+      snake.forEach(function (seg, idx) {
+        sCtx.fillStyle = idx === 0 ? '#5BF2B9' : (idx % 2 === 0 ? '#22C58B' : '#179E6F');
+        sCtx.fillRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4);
+      });
+    }
+
+    function open() {
+      snakeOverlay.classList.add('open');
+      resetGame();
+    }
+
+    function close() {
+      snakeOverlay.classList.remove('open');
+      stopLoop();
+    }
+
+    function togglePause() {
+      if (gameOver) { resetGame(); return; }
+      paused = !paused;
+      snakePauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+      setStatus(paused ? 'Paused' : 'Status', paused ? 'Game paused — click Resume or press Space.' : 'Live &amp; playing — steer with Arrows or WASD!');
+    }
+
+    function handleKey(e) {
+      var k = e.key;
+      if (k === 'ArrowUp' || k === 'w' || k === 'W') {
+        e.preventDefault();
+        if (dir.y !== 1) nextDir = { x: 0, y: -1 };
+      } else if (k === 'ArrowDown' || k === 's' || k === 'S') {
+        e.preventDefault();
+        if (dir.y !== -1) nextDir = { x: 0, y: 1 };
+      } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+        e.preventDefault();
+        if (dir.x !== 1) nextDir = { x: -1, y: 0 };
+      } else if (k === 'ArrowRight' || k === 'd' || k === 'D') {
+        e.preventDefault();
+        if (dir.x !== -1) nextDir = { x: 1, y: 0 };
+      } else if (k === ' ') {
+        e.preventDefault();
+        togglePause();
+      }
+    }
+
+    return {
+      open: open,
+      close: close,
+      reset: resetGame,
+      togglePause: togglePause,
+      handleKey: handleKey,
+      isOpen: function () { return snakeOverlay.classList.contains('open'); }
+    };
+  })();
+
+  document.getElementById('openSnakeBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    snakeApi.open();
+  });
+  document.getElementById('closeSnakeBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    snakeApi.close();
+  });
+  document.getElementById('snakeRestartBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    snakeApi.reset();
+  });
+  snakePauseBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    snakeApi.togglePause();
+  });
+  snakeOverlay.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  /* =========================================================
+     7. LIVE COUNTDOWN TIMERS (SLIDES 07, 10, 12)
+     ========================================================= */
+  document.querySelectorAll('[data-timer-id]').forEach(function (widget) {
+    var total = parseInt(widget.dataset.seconds, 10) || 600;
+    var remaining = total;
+    var intervalId = null;
+    var display = widget.querySelector('[data-timer-display]');
+    var toggleBtn = widget.querySelector('[data-timer-toggle]');
+    var resetBtn = widget.querySelector('[data-timer-reset]');
+
+    function formatClock(sec) {
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return pad(m) + ':' + pad(s);
+    }
+
+    function render() {
+      display.textContent = formatClock(remaining);
+    }
+
+    function stop() {
+      clearInterval(intervalId);
+      intervalId = null;
+      toggleBtn.textContent = 'Start';
+    }
+
+    toggleBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (intervalId) {
+        stop();
+      } else {
+        if (remaining <= 0) remaining = total;
+        toggleBtn.textContent = 'Pause';
+        intervalId = setInterval(function () {
+          remaining = Math.max(0, remaining - 1);
+          render();
+          if (remaining === 0) {
+            stop();
+            toggleBtn.textContent = 'Done';
+          }
+        }, 1000);
+      }
+    });
+
+    resetBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      stop();
+      remaining = total;
+      render();
+    });
+
+    render();
+  });
+
+  /* =========================================================
+     8. SPOTLIGHT FOCUS TOGGLES (SLIDE 10 TRACKS & SLIDE 16 PATHS)
+     ========================================================= */
+  document.querySelectorAll('[data-spotlight-group]').forEach(function (group) {
+    var cards = Array.prototype.slice.call(group.querySelectorAll('[data-spotlight-card]'));
+    cards.forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var alreadyFocused = card.classList.contains('focused');
+        cards.forEach(function (c) { c.classList.remove('focused', 'dimmed'); });
+        if (alreadyFocused) {
+          group.classList.remove('has-focus');
+        } else {
+          group.classList.add('has-focus');
+          cards.forEach(function (c) {
+            c.classList.add(c === card ? 'focused' : 'dimmed');
+          });
+        }
+      });
+    });
+  });
+
+  /* =========================================================
+     9. SLIDE 18: LIVE HUMAN-IN-THE-LOOP APPROVAL CARD & MODES
+     ========================================================= */
+  var modeCards = Array.prototype.slice.call(document.querySelectorAll('#safetyModesStack .mode-card'));
+  var spModeLabel = document.getElementById('spModeLabel');
+  var approvalCardUi = document.getElementById('approvalCardUi');
+  var acBadge = document.getElementById('acBadge');
+  var acBadgeText = document.getElementById('acBadgeText');
+  var acTime = document.getElementById('acTime');
+  var acActions = document.getElementById('acActions');
+  var acResultBanner = document.getElementById('acResultBanner');
+  var acResultText = document.getElementById('acResultText');
+
+  modeCards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.stopPropagation();
+      modeCards.forEach(function (c) { c.classList.remove('rec'); });
+      card.classList.add('rec');
+      spModeLabel.textContent = card.dataset.modeLabel || 'Connected';
+    });
+  });
+
+  function resolveApproval(kind, badgeLabel, bannerMsg) {
+    approvalCardUi.classList.remove('state-sent', 'state-draft', 'state-cancel');
+    approvalCardUi.classList.add('state-' + kind);
+    acBadge.className = 'ac-badge ' + kind;
+    acBadgeText.textContent = badgeLabel;
+    acTime.textContent = 'Completed';
+    acActions.classList.add('hidden');
+    acResultBanner.className = 'ac-result-banner visible ' + kind;
+    acResultText.textContent = bannerMsg;
+  }
+
+  function resetApprovalDemo() {
+    approvalCardUi.classList.remove('state-sent', 'state-draft', 'state-cancel');
+    acBadge.className = 'ac-badge';
+    acBadgeText.textContent = 'Gmail · Waiting for your OK';
+    acTime.textContent = 'Just now';
+    acActions.classList.remove('hidden');
+    acResultBanner.className = 'ac-result-banner';
+    acResultText.textContent = '';
+  }
+
+  document.getElementById('acSendBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    resolveApproval('sent', 'Gmail · Approved & Sent', '✓ Sent to alex.rivera@example.com — approved by human');
+  });
+  document.getElementById('acDraftBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    resolveApproval('draft', 'Gmail · Saved as Draft', 'Saved to Gmail Drafts — not sent');
+  });
+  document.getElementById('acCancelBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    resolveApproval('cancel', 'Gmail · Cancelled', 'Cancelled — nothing left your inbox');
+  });
+  document.getElementById('acReplayBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    resetApprovalDemo();
+  });
+
+  /* =========================================================
+     10. SLIDE 23: LIVE EDITABLE PLEDGE BLANKS
+     ========================================================= */
+  document.querySelectorAll('#closing .blank').forEach(function (blankEl) {
+    blankEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+    blankEl.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        blankEl.blur();
+      }
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
