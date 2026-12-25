@@ -531,7 +531,7 @@ def build_slides() -> list[SlideBuilder]:
             {
                 "runs": [
                     {
-                        "text": "26 AUGUST 2026  ·  09:40 – 16:30",
+                        "text": "26 AUGUST 2026  ·  09:00 – 16:30",
                         "size": 10.5,
                         "font": FONT_MONO,
                         "color": MUTED_LIGHT,
@@ -548,7 +548,7 @@ def build_slides() -> list[SlideBuilder]:
     # SLIDE 02: FULL-DAY ROADMAP
     # ------------------------------------------------------------------
     s2 = SlideBuilder(BG_LIGHT, False, 2, total, "Full-Day Roadmap")
-    s2.add_eyebrow(72, 46, "09:40 – 16:30 · Full-Day Roadmap", 760)
+    s2.add_eyebrow(72, 46, "09:00 – 16:30 · Full-Day Roadmap", 760)
     s2.add_textbox(
         72,
         78,
@@ -564,7 +564,7 @@ def build_slides() -> list[SlideBuilder]:
         ],
     )
     rm_items = [
-        ("01", "09:40", "Your AI Workspace", "Antigravity configured on your laptop beside Chrome, ready to turn plain English into real files and tools.", "ANTIGRAVITY SETUP", False),
+        ("01", "09:00", "Your AI Workspace", "Antigravity configured on your laptop beside Chrome, ready to turn plain English into real files and tools.", "OPENING & SETUP", False),
         ("02", "10:05", "A Childhood Memory", "A playable nostalgic mini-game or interactive keepsake website built live from your own memories.", "LIVE CREATIVE BUILD", False),
         ("03", "11:10", "A Real Work Tool", "Your choice of a polished PowerPoint work deck or a working, interactive tax calculator for your job.", "HANDS-ON WORK LAB", False),
         ("04", "14:15", "Connected AI", "Safe Gmail & WhatsApp automation with human approval — plus extendable browser skills for any site.", "MCP & /BROWSER SKILLS", True),
@@ -589,8 +589,8 @@ def build_slides() -> list[SlideBuilder]:
         [
             {
                 "runs": [
-                    {"text": "09:40 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
-                    {"text": "Workspace Setup          ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
+                    {"text": "09:00 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
+                    {"text": "Welcome & Setup          ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
                     {"text": "11:00 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
                     {"text": "Tea Break        ", "size": 10.5, "font": FONT_MONO, "color": INK_LIGHT},
                     {"text": "13:10 ", "size": 10.5, "font": FONT_MONO, "color": EMERALD_LIGHT, "bold": True},
@@ -608,7 +608,7 @@ def build_slides() -> list[SlideBuilder]:
     # SLIDE 03: SETUP CHECK
     # ------------------------------------------------------------------
     s3 = SlideBuilder(BG_LIGHT, False, 3, total, "Workspace Setup")
-    s3.add_eyebrow(72, 46, "09:40 – 10:05 · Setup Check", 760)
+    s3.add_eyebrow(72, 46, "09:00 – 10:05 · Opening & Setup Check", 760)
     s3.add_textbox(
         72,
         78,
@@ -1769,7 +1769,7 @@ def build_slides() -> list[SlideBuilder]:
             {
                 "runs": [
                     {
-                        "text": "ISHMUM JAWAD KHAN  ·  ALAMIN MAHMUD  ·  09:40 – 16:30",
+                        "text": "ISHMUM JAWAD KHAN  ·  ALAMIN MAHMUD  ·  09:00 – 16:30",
                         "size": 10.5,
                         "font": FONT_MONO,
                         "color": MUTED_DARK,
@@ -1922,7 +1922,7 @@ def build_pptx(output_path: Path) -> None:
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <dc:title>AI in Action: From Prompting to AI Agents</dc:title>
   <dc:creator>Ishmum Jawad Khan &amp; Alamin Mahmud</dc:creator>
-  <dc:subject>26 August 2026 Full-Day Workshop (09:40 - 16:30)</dc:subject>
+  <dc:subject>26 August 2026 Full-Day Workshop (09:00 - 16:30)</dc:subject>
 </cp:coreProperties>
 """
 

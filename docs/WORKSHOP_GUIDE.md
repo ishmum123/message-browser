@@ -4,7 +4,7 @@
 
 ---
 
-## Before Session (9:40 AM Setup / Lunch Prep)
+## Before Session (9:00 AM Setup / Lunch Prep)
 
 Run through this 2-minute pre-flight before going on stage:
 
