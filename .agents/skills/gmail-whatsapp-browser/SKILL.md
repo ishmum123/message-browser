@@ -435,11 +435,17 @@ Uses `form[role="search"] input[name="q"]` plus `#search/<encoded>` hash navigat
   box.click();
   box.focus();
   await new Promise((r) => setTimeout(r, 40));
-  const sel = window.getSelection(), range = document.createRange();
-  range.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(range);
+  if (clean(box.textContent).length > 0) {
+    document.execCommand('selectAll', false);
+    document.execCommand('delete', false);
+    await new Promise((r) => setTimeout(r, 40));
+  }
   const firstLine = clean(text.replace(/\r\n?/g, '\n').split('\n').find((l) => l.trim()) || '');
-  let ok = document.execCommand('insertText', false, text) && (!firstLine || clean(box.textContent).includes(firstLine));
-  if (!ok) {
+  const before = clean(box.textContent);
+  document.execCommand('insertText', false, text);
+  const afterExec = clean(box.textContent);
+  let ok = afterExec !== before && (!firstLine || afterExec.includes(firstLine));
+  if (!ok && afterExec === before) {
     const dt = new DataTransfer();
     dt.setData('text/plain', text);
     box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));

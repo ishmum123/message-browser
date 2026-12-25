@@ -448,11 +448,6 @@ export function setRichTextInput(
     }
   }
 
-  if (clearFirst) {
-    selectAllContents(el, doc);
-  }
-
-  let execWorked = false;
   const docWithExec = doc as Document & {
     execCommand?: (
       commandId: string,
@@ -461,23 +456,50 @@ export function setRichTextInput(
     ) => boolean;
   };
 
+  if (clearFirst && normalizeText(el.textContent).length > 0) {
+    selectAllContents(el, doc);
+    if (typeof docWithExec.execCommand === 'function') {
+      try {
+        docWithExec.execCommand('selectAll', false);
+        docWithExec.execCommand('delete', false);
+      } catch {
+        // Ignore execCommand delete errors
+      }
+    }
+    if (normalizeText(el.textContent).length > 0) {
+      el.dispatchEvent(
+        createInputEventCompat(view, 'beforeinput', {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          inputType: 'deleteContentBackward',
+          data: null,
+        }),
+      );
+      while (el.firstChild) {
+        el.removeChild(el.firstChild);
+      }
+    }
+  }
+
+  if (clearFirst && text === '') {
+    return verifyInsertedText(el, '', true);
+  }
+
+  let execWorked = false;
+  let execMutatedDom = false;
+
   if (typeof docWithExec.execCommand === 'function') {
     try {
-      if (clearFirst && text === '') {
-        docWithExec.execCommand('delete', false);
-        execWorked = verifyInsertedText(el, '', true);
-      } else {
-        const beforeText = normalizeText(el.textContent);
-        const result = docWithExec.execCommand('insertText', false, text);
-        const afterText = normalizeText(el.textContent);
-        if (result && verifyInsertedText(el, text, clearFirst, clearFirst)) {
-          execWorked = true;
-        } else if (
-          afterText !== beforeText &&
-          verifyInsertedText(el, text, clearFirst, clearFirst)
-        ) {
-          execWorked = true;
-        }
+      const beforeText = normalizeText(el.textContent);
+      const result = docWithExec.execCommand('insertText', false, text);
+      const afterText = normalizeText(el.textContent);
+      execMutatedDom = afterText !== beforeText && afterText.length > beforeText.length;
+      if (
+        (result || execMutatedDom) &&
+        verifyInsertedText(el, text, clearFirst, false)
+      ) {
+        execWorked = true;
       }
     } catch {
       execWorked = false;
@@ -488,11 +510,17 @@ export function setRichTextInput(
     return true;
   }
 
+  // Never layer a second insertion mechanism on top of text that execCommand already wrote
+  // (prevents duplicate/concatenated messages in Lexical multi-line composers).
+  if (execMutatedDom && verifyInsertedText(el, text, false, false)) {
+    return true;
+  }
+
   // For Lexical editors (e.g. WhatsApp Web), execCommand('insertText') can fail
   // in unfocused tabs; try a synthetic ClipboardEvent('paste') before falling
   // back to manual DOM insertion.
   if (mode === 'lexical' && text !== '') {
-    if (clearFirst) {
+    if (clearFirst && normalizeText(el.textContent).length > 0) {
       selectAllContents(el, doc);
     }
     const beforePasteText = normalizeText(el.textContent);
@@ -523,7 +551,7 @@ export function setRichTextInput(
         if (
           pasteEvent.defaultPrevented ||
           (afterPasteText !== beforePasteText &&
-            verifyInsertedText(el, text, clearFirst, clearFirst))
+            verifyInsertedText(el, text, clearFirst, false))
         ) {
           return true;
         }

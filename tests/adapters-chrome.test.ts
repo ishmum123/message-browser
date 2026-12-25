@@ -420,6 +420,55 @@ describe('Headless Chrome E2E — WhatsAppAdapter', () => {
     expect(res.afterSearchChats).toHaveLength(5);
     expect(res.afterSearchChats.map((c) => c.name)).not.toContain('Archived');
   }, 30_000);
+
+  test('regression: multi-line Lexical compose clears leftover draft and never duplicates via paste fallback', async () => {
+    interface MultiLineNoDupeResult {
+      draftOutcome: WriteOutcome;
+      composeText: string;
+      pasteCount: number;
+      lineOneOccurrences: number;
+    }
+
+    const res = await runChromeScenario<MultiLineNoDupeResult>(
+      WA_PRIMARY,
+      `
+      const composeEl = document.querySelector('[data-testid="conversation-compose-box-input"]');
+      composeEl.innerHTML = '<p>Old leftover draft</p>';
+
+      let pasteCount = 0;
+      composeEl.addEventListener('paste', (ev) => {
+        pasteCount++;
+        const pasted = ev.clipboardData ? ev.clipboardData.getData('text/plain') : '';
+        if (pasted) {
+          const p = document.createElement('p');
+          p.textContent = pasted;
+          composeEl.appendChild(p);
+        }
+      });
+
+      const adapter = new adapters.WhatsAppAdapter(document);
+      const multiLine = 'Line one header\\n\\nLink: https://example.com\\nLine three closing';
+      const draftOutcome = await adapter.draftMessage({ text: multiLine });
+      const composeText = composeEl.textContent || '';
+      const lineOneOccurrences = composeText.split('Line one header').length - 1;
+
+      return {
+        draftOutcome,
+        composeText,
+        pasteCount,
+        lineOneOccurrences,
+      };
+      `,
+    );
+
+    expect(res.draftOutcome.status).toBe('drafted');
+    expect(res.composeText).not.toContain('Old leftover draft');
+    expect(res.composeText).toContain('Line one header');
+    expect(res.composeText).toContain('https://example.com');
+    expect(res.composeText).toContain('Line three closing');
+    expect(res.lineOneOccurrences).toBe(1);
+    expect(res.pasteCount).toBe(0);
+  }, 30_000);
 });
 
 describe('Headless Chrome E2E — GmailAdapter', () => {
